@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SkladPilot — kontrola objednávek</title>
+    <meta name="description" content="Portfolio projekt Lukáše. Kontrola objednávek z CSV a příprava zákaznických zpráv.">
+    <style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Inter,Segoe UI,Arial,sans-serif;
+  color: #142d3c;
+  background: #f3f6f8;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+}
+
+button,input,select,textarea {
+  font: inherit;
+}
+
+button,label.upload,select {
+  cursor: pointer;
+}
+
+button {
+  border: 0;
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.upload:focus-visible {
+  outline: 3px solid #197cbe;
+  outline-offset: 3px;
+}
+
+button:hover {
+  filter: brightness(.96);
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 238px;
+  background: #102b3b;
+  color: white;
+  padding: 32px 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  text-decoration: none;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -.7px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  background: #b9f574;
+  color: #183522;
+  width: 35px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 24px;
+}
+
+.workspace {
+  font-size: 12px;
+  color: #93acb8;
+  letter-spacing: 1.5px;
+  margin: 58px 12px 18px;
+}
+
+.nav-active,.nav-button {
+  padding: 14px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.nav-active {
+  background: #234454;
+  color: #d4ffad;
+}
+
+.nav-button {
+  background: transparent;
+  color: #bfd0d9;
+  margin-top: 8px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #39515f;
+  padding: 24px 4px 0;
+  font-size: 14px;
+}
+
+.avatar {
+  border: 1px solid #5b7788;
+  border-radius: 50%;
+  padding: 10px;
+  font-size: 13px;
+}
+
+.sidebar-bottom small {
+  display: block;
+  color: #a6becb;
+  margin-top: 4px;
+}
+
+main {
+  margin-left: 238px;
+  padding: 0 36px 24px;
+  max-width: 1800px;
+}
+
+header {
+  height: 80px;
+  border-bottom: 1px solid #dde4e8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #5a707e;
+}
+
+.version {
+  background: white;
+  border: 1px solid #dde4e8;
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 36px 0 24px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  font-weight: 700;
+  color: #537063;
+}
+
+h1 {
+  font-size: clamp(28px,2.7vw,40px);
+  letter-spacing: -1.3px;
+  line-height: 1.15;
+  margin: 12px 0;
+}
+
+p {
+  line-height: 1.6;
+}
+
+.heading p {
+  color: #5e7280;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.primary,.secondary {
+  padding: 12px 17px;
+  border-radius: 8px;
+  font-weight: 650;
+  font-size: 14px;
+  display: inline-block;
+}
+
+.primary {
+  background: #b9f574;
+  color: #173b25;
+}
+
+.secondary {
+  background: white;
+  color: #264657;
+  border: 1px solid #cfdae0;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  border: 1px solid #cddfe9;
+  border-radius: 8px;
+  background: #eaf3f8;
+  color: #35566c;
+  font-size: 14px;
+}
+
+.notice button,footer button {
+  background: transparent;
+  color: #245a7c;
+  text-decoration: underline;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+#feedback:not(:empty) {
+  padding: 12px 0;
+  color: #a13c22;
+  font-size: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.stats article {
+  padding: 20px 24px;
+  background: white;
+  border: 1px solid #dfe6ea;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.stats span {
+  color: #516978;
+  font-size: 14px;
+}
+
+.stats strong {
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+
+.stats small {
+  color: #647885;
+  font-size: 13px;
+}
+
+.stats article.warning {
+  border-top: 3px solid #e5a450;
+  padding-top: 18px;
+}
+
+.warning strong {
+  color: #a76b20;
+}
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(320px,1fr) minmax(340px,1.05fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.orders-panel,.detail {
+  background: white;
+  border: 1px solid #dce5ea;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.panel-title {
+  padding: 21px 22px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h2 {
+  font-size: 20px;
+  letter-spacing: -.4px;
+  margin: 0;
+}
+
+.count {
+  font-size: 13px;
+  color: #627986;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px 18px;
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+}
+
+input,select,textarea {
+  border: 1px solid #cedae1;
+  background: white;
+  color: #183648;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 14px;
+  width: 100%;
+}
+
+.toolbar input {
+  background: #f8fafb;
+}
+
+.toolbar select {
+  width: 125px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23516b7c' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 25px;
+}
+
+.list-label {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 22px;
+  background: #f7f9fa;
+  font-size: 11px;
+  letter-spacing: .7px;
+  color: #6b808d;
+}
+
+.orders {
+  max-height: 590px;
+  overflow: auto;
+}
+
+.order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: white;
+  border-bottom: 1px solid #e7edf0;
+  padding: 19px 22px;
+  width: 100%;
+  text-align: left;
+  color: #183648;
+  border-left: 3px solid transparent;
+}
+
+.order.active {
+  background: #f1f8eb;
+  border-left-color: #77ad3f;
+}
+
+.order strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.order .customer {
+  display: block;
+  font-size: 14px;
+  color: #58717f;
+}
+
+.badge {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: #eaf4e5;
+  color: #426538;
+}
+
+.badge.attention {
+  background: #fff0d9;
+  color: #8e5a17;
+}
+
+.list-footer {
+  padding: 16px 21px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #677d8b;
+  background: #fafcfd;
+}
+
+.detail {
+  padding: 23px;
+}
+
+.detail-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.detail-top small {
+  display: block;
+  color: #687e8b;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.customer-line {
+  font-size: 15px;
+  margin: 14px 0 22px;
+  color: #536d7c;
+}
+
+.detail h3 {
+  font-size: 15px;
+  margin: 22px 0 12px;
+}
+
+.issues {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+
+.issue {
+  border: 1px solid #efdcbf;
+  background: #fff9ef;
+  padding: 13px 14px;
+  border-radius: 8px;
+  margin-bottom: 9px;
+}
+
+.issue strong {
+  font-size: 14px;
+  color: #855313;
+}
+
+.issue p {
+  font-size: 14px;
+  margin: 5px 0 0;
+  color: #735d3f;
+}
+
+.success {
+  background: #eef6e9;
+  padding: 14px;
+  font-size: 14px;
+  color: #46683c;
+  border-radius: 8px;
+}
+
+.message-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.message-head span {
+  font-size: 12px;
+  color: #6d7f89;
+}
+
+.message {
+  resize: vertical;
+  min-height: 240px;
+  line-height: 1.65;
+  background: #fafcfd;
+  font-size: 14px;
+}
+
+.draft-note {
+  font-size: 12px;
+  color: #6b7e88;
+  line-height: 1.6;
+  margin: 8px 0 12px;
+}
+
+.copy {
+  width: 100%;
+  background: #143749;
+  color: white;
+  border-radius: 7px;
+  padding: 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.edit-toggle {
+  background: transparent;
+  color: #2e6686;
+  font-size: 14px;
+  text-decoration: underline;
+  padding: 10px 0;
+}
+
+.edit-form {
+  margin: 10px 0;
+  padding: 16px;
+  background: #f5f8fa;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.edit-form label {
+  font-size: 13px;
+  color: #476474;
+}
+
+.edit-form input,.edit-form select {
+  margin-top: 5px;
+}
+
+.wide {
+  grid-column: 1/-1;
+}
+
+.empty {
+  padding: 36px 24px;
+  color: #627986;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 22px;
+  color: #607985;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+}
+
+dialog {
+  border: none;
+  border-radius: 14px;
+  max-width: 620px;
+  width: calc(100% - 32px);
+  padding: 36px;
+  color: #203e50;
+  box-shadow: 0 20px 80px #102b3b44;
+}
+
+dialog::backdrop {
+  background: #102b3b88;
+}
+
+dialog h2 {
+  margin-top: 15px;
+}
+
+dialog h3 {
+  font-size: 17px;
+}
+
+dialog p {
+  font-size: 15px;
+}
+
+dialog code {
+  display: block;
+  overflow: auto;
+  padding: 12px;
+  background: #eef3f6;
+  font-size: 13px;
+}
+
+.close {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  background: transparent;
+  font-size: 28px;
+  color: #496272;
+}
+
+@media(min-width:1500px) {
+
+  main {
+    padding-left: 50px;
+    padding-right: 50px;
+  }
+
+  .workbench {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+@media(max-width:1150px) {
+
+  .sidebar {
+    width: 200px;
+    padding: 25px 14px;
+  }
+
+  main {
+    margin-left: 200px;
+    padding: 0 22px 20px;
+  }
+
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+
+  .orders {
+    max-height: 340px;
+  }
+
+  .stats article {
+    padding: 16px;
+  }
+
+  .stats span {
+    font-size: 13px;
+  }
+}
+
+@media(max-width:650px) {
+
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding: 16px 20px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .workspace,.nav-active,.sidebar-bottom {
+    display: none;
+  }
+
+  .nav-button {
+    margin: 0;
+  }
+
+  .brand {
+    font-size: 21px;
+  }
+
+  main {
+    margin: 0;
+    padding: 0 16px 20px;
+  }
+
+  header {
+    height: 55px;
+  }
+
+  .heading {
+    padding: 25px 0 20px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+  }
+
+  .stats {
+    gap: 7px;
+  }
+
+  .stats article {
+    padding: 14px 10px;
+  }
+
+  .stats article.warning {
+    padding-top: 12px;
+  }
+
+  .stats strong {
+    font-size: 28px;
+  }
+
+  .stats small {
+    display: none;
+  }
+
+  .stats span {
+    font-size: 12px;
+    line-height: 1.5;
+    min-height: 36px;
+  }
+
+  .notice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .detail {
+    padding: 18px;
+  }
+
+  .toolbar {
+    padding: 10px;
+  }
+
+  .order {
+    padding: 16px 12px;
+  }
+
+  .list-label {
+    padding: 10px 14px;
+    font-size: 10px;
+  }
+
+  .badge {
+    font-size: 11px;
+  }
+
+  .workbench {
+    gap: 16px;
+  }
+
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions>* {
+    flex: 1;
+    text-align: center;
+  }
+
+  .edit-form {
+    grid-template-columns: 1fr;
+  }
+
+  .wide {
+    grid-column: auto;
+  }
+}
+</style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a href="#" class="brand"><span class="brand-icon">S</span>SkladPilot</a>
+      <p class="workspace">PRACOVNÍ PROSTOR</p>
+      <div class="nav-active">
+        ▦ &nbsp; Kontrola objednávek
+      </div>
+      <button id="guide" class="nav-button">? &nbsp; Jak to funguje</button>
+      <div class="sidebar-bottom">
+        <span class="avatar">LB</span>
+        <div>
+          Lukáš<small>Portfolio projekt</small>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <span>Provoz / Objednávky</span><span class="version">Prototyp 0.1</span>
+      </header>
+      <section class="heading">
+        <div>
+          <div class="eyebrow">
+            MÉNĚ KONTROLOVÁNÍ. VÍCE PŘEHLEDU.
+          </div>
+          <h1>Objednávky pod kontrolou.</h1>
+          <p>Najdi problém, ověř údaje a připrav další krok.</p>
+        </div>
+        <div class="actions">
+          <button id="export" class="secondary">Export kontroly</button>
+          <button class="primary upload" id="upload-button">Nahrát CSV</button>
+          <input id="upload" type="file" accept=".csv,text/csv" hidden>
+        </div>
+      </section>
+      <div class="notice">
+        <span>
+        <strong id="source">Ukázková data</strong><span id="source-note"> — fiktivní objednávky pro vyzkoušení.</span></span>
+        <button id="reset">Obnovit ukázku</button>
+      </div>
+      <div id="feedback" role="status" aria-live="polite">
+      </div>
+      <section class="stats" aria-label="Souhrn kontroly">
+        <article>
+          <span>Celkem objednávek</span>
+          <strong id="total">0</strong><small>V aktuálním souboru</small>
+        </article>
+        <article class="warning">
+          <span>Vyžaduje pozornost</span>
+          <strong id="attention">0</strong><small>Nejdřív ověřit, potom odeslat</small>
+        </article>
+        <article>
+          <span>Bez nalezené chyby</span>
+          <strong id="clean">0</strong><small>Podle dostupných pravidel</small>
+        </article>
+      </section>
+      <section class="workbench">
+        <div class="orders-panel">
+          <div class="panel-title">
+            <h2>Objednávky</h2><span id="count" class="count"></span>
+          </div>
+          <div class="toolbar">
+            <label class="search"><span class="sr-only">Hledat objednávku nebo zákazníka</span>
+            <input id="search" type="search" placeholder="Hledat číslo nebo zákazníka…"></label>
+            <select id="filter" aria-label="Filtrovat výsledky">
+              <option value="all">Všechny</option>
+              <option value="attention">K řešení</option>
+              <option value="ok">Bez chyby</option>
+            </select>
+          </div>
+          <div class="list-label">
+            <span>OBJEDNÁVKA / ZÁKAZNÍK</span><span>KONTROLA</span>
+          </div>
+          <div id="orders" class="orders">
+          </div>
+          <div class="list-footer">
+            Data se zpracovávají v tomto prohlížeči. Po obnovení stránky se změny ztratí.
+          </div>
+        </div>
+        <section id="detail" class="detail" aria-label="Detail objednávky">
+        </section>
+      </section>
+      <footer>
+        <span>Kontrola podle pravidel. Návrhy zpráv ze šablon, bez připojeného AI modelu.</span>
+        <button id="sample">Stáhnout ukázkové CSV</button>
+      </footer>
+    </main>
+    <dialog id="help">
+      <button class="close" id="close-help" aria-label="Zavřít">×</button>
+      <div class="eyebrow">
+        SKLADPILOT / PRVNÍ VERZE
+      </div>
+      <h2>Od tabulky k dalšímu kroku.</h2>
+      <p>Importuj CSV, otevři problémovou objednávku a ověř nalezené chyby. Údaje můžeš opravit přímo v detailu a kontrola se přepočítá.</p>
+      <h3>Co kontrolujeme</h3>
+      <p>Chybějící číslo, zákazníka a adresu, formát e-mailu, duplicity, počet kusů, poškození, stav a termín odeslání. Platnost adresy ani existenci e-mailové schránky tato verze neověřuje.</p>
+      <h3>Formát souboru</h3>
+      <p>UTF-8 CSV s čárkou nebo středníkem. Nejvýše 5 MB a 5 000 řádků. Nejjednodušší je upravit ukázkový soubor.</p>
+      <code>id;customer;email;address;quantity;damaged;status;promised_date</code>
+      <p>Stavy: pending (čeká), ready (připraveno), shipped (odesláno). Datum: RRRR-MM-DD. Termín znamená dohodnuté datum odeslání.</p>
+      <h3>Co je zatím návrh</h3>
+      <p>Zprávy vznikají ze šablon. Před použitím je zkontroluj. Aplikace nic sama neodesílá a nepřipojuje se ke skladu ani e-mailu. Skutečné AI je další plánovaný krok.</p>
+    </dialog>
+    <script type="module">
+const columns = ['id', 'customer', 'email', 'address', 'quantity', 'damaged', 'status', 'promised_date'];
+
+function parseCSV(input) {
+  const text = input.replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/)[0];
+  const delimiter = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
+  let rows = [],
+    row = [],
+    value = '',
+    quoted = false,
+    closed = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          value += '"';
+          i++;
+        } else {
+          quoted = false;
+          closed = true;
+        }
+      } else value += c;
+      continue;
+    }
+    if (c === '"') {
+      if (value || closed) throw Error('Neočekávaná uvozovka v CSV.');
+      quoted = true;
+    } else if (c === delimiter) {
+      row.push(value.trim());
+      value = '';
+      closed = false;
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(value.trim());
+      if (row.some(Boolean)) rows.push(row);
+      row = [];
+      value = '';
+      closed = false;
+    } else {
+      if (closed && !/\s/.test(c)) throw Error('Za uzavírací uvozovkou musí být oddělovač.');
+      if (!closed) value += c;
+    }
+  }
+  if (quoted) throw Error('V souboru chybí uzavírací uvozovka.');
+  row.push(value.trim());
+  if (row.some(Boolean)) rows.push(row);
+  if (rows.length < 2) throw Error('CSV musí obsahovat hlavičku a alespoň jednu objednávku.');
+  const header = rows.shift().map(x => x.toLowerCase());
+  if (new Set(header).size !== header.length) throw Error('Hlavička obsahuje opakovaný název sloupce.');
+  const missing = columns.filter(x => !header.includes(x));
+  if (missing.length) throw Error('Chybí sloupce: ' + missing.join(', ') + '. Použij ukázkový soubor.');
+  if (rows.length > 5000) throw Error('Maximum je 5 000 objednávek.');
+  return rows.map((r, i) => {
+    if (r.length !== header.length) throw Error(`Řádek ${i + 2} má jiný počet sloupců než hlavička.`);
+    return Object.fromEntries(columns.map(k => [k, r[header.indexOf(k)]]));
+  });
+}
+
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function validDate(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(v + 'T12:00:00Z');
+  return !isNaN(d) && d.toISOString().slice(0, 10) === v;
+}
+
+const integer = v => /^\d+$/.test(String(v));
+
+function analyze(orders, day = today()) {
+  const counts = new Map();
+  for (const o of orders) if (o.id) counts.set(o.id, (counts.get(o.id) || 0) + 1);
+  return orders.map((o, index) => {
+    const issues = [];
+    const add = (code, label, action) => issues.push({
+      code,
+      label,
+      action
+    });
+    if (!o.id) add('id', 'Chybí číslo objednávky', 'Doplň číslo podle původního dokladu.');else if (counts.get(o.id) > 1) add('duplicate', 'Duplicitní číslo', 'Ověř, zda jde o dvě objednávky nebo opakovaný záznam.');
+    if (!o.customer) add('customer', 'Chybí zákazník', 'Doplň název zákazníka.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) add('email', 'Neplatný nebo chybějící e-mail', 'Ověř kontaktní e-mail; zprávu zatím neodesílej.');
+    if (!o.address) add('address', 'Chybí adresa', 'Vyžádej si úplnou doručovací adresu.');
+    if (!integer(o.quantity) || Number(o.quantity) < 1) add('quantity', 'Neplatný počet kusů', 'Počet musí být celé číslo větší než nula.');
+    if (!integer(o.damaged) || Number(o.damaged) > Number(o.quantity)) add('damaged_invalid', 'Neplatný počet poškozených kusů', 'Zadej celé číslo od nuly do celkového počtu kusů.');else if (Number(o.damaged) > 0) add('damage', 'Poškozené zboží', 'Zdokumentuj poškození a ověř další postup s odpovědnou osobou.');
+    if (!['pending', 'ready', 'shipped'].includes(o.status)) add('status', 'Neznámý stav', 'Vyber čeká, připraveno nebo odesláno.');
+    if (!validDate(o.promised_date)) add('date', 'Chybí nebo je neplatný termín', 'Doplň dohodnutý termín ve formátu RRRR-MM-DD.');else if (o.status !== 'shipped' && o.promised_date < day) add('late', 'Po termínu odeslání', 'Ověř aktuální termín; zákazníkovi neslibuj neověřené datum.');
+    return {
+      ...o,
+      index,
+      issues,
+      severity: issues.length ? 'attention' : 'ok'
+    };
+  });
+}
+
+function draft(o) {
+  if (!o.issues.length) return `Dobrý den,\n\nobjednávku ${o.id} evidujeme v našem systému. Děkujeme za Vaši objednávku.\n\nS pozdravem\nzákaznický tým`;
+  const codes = new Set(o.issues.map(x => x.code));
+  let parts = [];
+  if (codes.has('damage')) parts.push(`U objednávky ${o.id || '(číslo k ověření)'} jsme zaznamenali poškození ${o.damaged} z ${o.quantity} kusů. Omlouváme se za komplikace. Další postup ověřujeme.`);
+  if (codes.has('late')) parts.push('Dohodnutý termín odeslání již uplynul. Ověřujeme stav objednávky a aktuální možnosti odeslání. Potvrzený termín Vám sdělíme po ověření.');
+  if (codes.has('address')) parts.push('Prosíme o doplnění úplné doručovací adresy včetně PSČ.');
+  if (!parts.length) parts.push(`U objednávky ${o.id || '(číslo k ověření)'} ověřujeme správnost údajů. Jakmile kontrolu dokončíme, budeme Vás informovat.`);
+  return 'Dobrý den,\n\n' + parts.join('\n\n') + '\n\nDěkujeme za pochopení.\n\nS pozdravem\nzákaznický tým';
+}
+
+function csv(rows, header = columns) {
+  const safe = v => {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  return '\uFEFF' + [header, ...rows.map(o => header.map(k => o[k]))].map(r => r.map(safe).join(';')).join('\r\n');
+}
+
+function demo() {
+  const date = delta => {
+    const d = new Date();
+    d.setDate(d.getDate() + delta);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  return [['OBJ-1041', 'Kavárna Pod lipou', 'kavarna@example.com', 'Lipová 12, Znojmo, 669 02', '20', '5', 'pending', date(1)], ['OBJ-1042', 'Ateliér Sever', 'atelier@example.com', '', '8', '0', 'pending', date(2)], ['OBJ-1043', 'Dílna Novotný', 'dilna@example.com', 'Dlouhá 8, Znojmo, 669 02', '12', '0', 'ready', date(-2)], ['OBJ-1044', 'Studio Forma', 'studio@example.com', 'Polní 24, Brno, 602 00', '6', '0', 'ready', date(1)], ['OBJ-1045', 'Zahrada U lesa', 'zahrada.example.com', 'Lesní 7, Znojmo, 669 02', '15', '0', 'pending', date(3)], ['OBJ-1046', 'Penzion Výhled', 'penzion@example.com', 'Horní 2, Znojmo, 669 02', '10', '0', 'shipped', date(-1)], ['OBJ-1047', 'Malý obchod', 'obchod@example.com', 'Nová 16, Znojmo, 669 02', '4', '0', 'ready', date(2)], ['OBJ-1048', 'Servis Jih', 'servis@example.com', 'Tovární 5, Znojmo, 669 02', '9', '0', 'ready', date(1)]].map(r => Object.fromEntries(columns.map((k, i) => [k, r[i]])));
+}
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+})[c]);
+let rows = demo(),
+  selected = 0,
+  edit = false,
+  analysis = [];
+
+function notify(s) {
+  $('feedback').textContent = s;
+}
+
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], {
+    type: 'text/csv;charset=utf-8'
+  }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function render() {
+  analysis = analyze(rows);
+  const errors = analysis.filter(x => x.issues.length).length;
+  $('total').textContent = rows.length;
+  $('attention').textContent = errors;
+  $('clean').textContent = rows.length - errors;
+  const q = $('search').value.toLocaleLowerCase();
+  const filter = $('filter').value;
+  const visible = analysis.filter(o => (o.id + ' ' + o.customer).toLocaleLowerCase().includes(q) && (filter === 'all' || o.severity === filter));
+  if (!visible.some(x => x.index === selected)) selected = visible[0]?.index ?? null;
+  $('count').textContent = `${visible.length} z ${rows.length}`;
+  $('orders').innerHTML = visible.length ? visible.map(o => `<button class="order ${o.index === selected ? 'active' : ''}" data-index="${o.index}" aria-pressed="${o.index === selected}"><span><strong>${esc(o.id || 'Bez čísla')}</strong><span class="customer">${esc(o.customer || 'Neznámý zákazník')}</span></span><span class="badge ${o.severity}">${o.issues.length ? `${o.issues.length} ${o.issues.length === 1 ? 'problém' : o.issues.length < 5 ? 'problémy' : 'problémů'}` : 'Bez chyby'}</span></button>`).join('') : '<div class="empty">Žádné objednávky neodpovídají filtru. Zkus jiné hledání nebo zobraz všechny.</div>';
+  $('orders').querySelectorAll('button').forEach(b => b.onclick = () => {
+    selected = Number(b.dataset.index);
+    edit = false;
+    render();
+  });
+  renderDetail();
+}
+
+function renderDetail() {
+  const o = analysis.find(x => x.index === selected);
+  if (!o) {
+    $('detail').innerHTML = '<div class="empty">Vyber objednávku ze seznamu.</div>';
+    return;
+  }
+  $('detail').innerHTML = `<div class="detail-top"><div><small>DETAIL OBJEDNÁVKY</small><h2>${esc(o.id || 'Bez čísla')}</h2></div><span class="badge ${o.severity}">${o.issues.length ? 'K řešení' : 'Bez nalezené chyby'}</span></div><p class="customer-line">${esc(o.customer || 'Neznámý zákazník')}<br>${esc(o.email || 'E-mail není vyplněn')}</p><h3>Výsledek kontroly</h3>${o.issues.length ? '<ul class="issues">' + o.issues.map(x => `<li class="issue"><strong>${esc(x.label)}</strong><p>${esc(x.action)}</p></li>`).join('') + '</ul>' : '<div class="success">Zadané údaje prošly dostupnými kontrolami. Nejde o potvrzení skutečného stavu zásilky.</div>'}<button class="edit-toggle" id="edit">${edit ? 'Zavřít úpravu' : 'Zobrazit a opravit údaje'}</button><div id="edit-area"></div><div class="message-head"><h3>Návrh zprávy zákazníkovi</h3><span>Šablona</span></div><label class="sr-only" for="message">Text zprávy k úpravě</label><textarea id="message" class="message"></textarea><p class="draft-note">Text můžeš upravit. Před použitím ověř údaje a další postup. Zpráva se automaticky neodesílá.</p><button class="copy" id="copy">Kopírovat návrh zprávy</button>`;
+  $('message').value = draft(o);
+  $('edit').onclick = () => {
+    edit = !edit;
+    renderDetail();
+  };
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('message').value);
+      notify('Návrh zprávy je zkopírovaný. Před odesláním ho zkontroluj.');
+    } catch {
+      $('message').focus();
+      $('message').select();
+      notify('Automatické kopírování není dostupné. Vybraný text zkopíruj pomocí Ctrl+C.');
+    }
+  };
+  if (edit) {
+    const names = {
+      id: 'Číslo objednávky',
+      customer: 'Zákazník',
+      email: 'E-mail',
+      address: 'Doručovací adresa',
+      quantity: 'Celkem kusů',
+      damaged: 'Poškozené kusy',
+      promised_date: 'Termín odeslání'
+    };
+    $('edit-area').innerHTML = `<form id="edit-form" class="edit-form">${Object.entries(names).map(([k, label]) => `<label class="${['address', 'email'].includes(k) ? 'wide' : ''}">${label}<input name="${k}" value="${esc(o[k])}" type="${k === 'promised_date' ? 'date' : 'text'}"></label>`).join('')}<label>Stav<select name="status"><option value="pending">Čeká</option><option value="ready">Připraveno</option><option value="shipped">Odesláno</option></select></label><button class="primary wide" type="submit">Uložit a znovu zkontrolovat</button></form>`;
+    $('edit-form').elements.status.value = ['pending', 'ready', 'shipped'].includes(o.status) ? o.status : 'pending';
+    $('edit-form').onsubmit = e => {
+      e.preventDefault();
+      rows[selected] = Object.fromEntries(columns.map(k => [k, String(new FormData(e.target).get(k) ?? '').trim()]));
+      edit = false;
+      notify('Změny jsou uložené v této relaci. Kontrola byla přepočítána.');
+      render();
+    };
+  }
+}
+$('search').oninput = () => {
+  edit = false;
+  render();
+};
+$('filter').onchange = () => {
+  edit = false;
+  render();
+};
+$('upload-button').onclick = () => $('upload').click();
+$('upload').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 5 * 1024 * 1024) throw Error('Soubor je větší než 5 MB.');
+    const incoming = parseCSV(await file.text());
+    rows = incoming;
+    selected = 0;
+    edit = false;
+    $('search').value = '';
+    $('filter').value = 'all';
+    $('source').textContent = file.name;
+    $('source-note').textContent = ' — importováno pouze do tohoto prohlížeče.';
+    notify(`Načteno ${rows.length} objednávek.`);
+    render();
+  } catch (err) {
+    notify('Import se nezdařil: ' + err.message + ' Původní data zůstala zachována.');
+  } finally {
+    e.target.value = '';
+  }
+};
+$('reset').onclick = () => {
+  if (!confirm('Obnovit ukázku? Aktuálně načtené údaje a úpravy se nahradí.')) return;
+  rows = demo();
+  selected = 0;
+  edit = false;
+  $('search').value = '';
+  $('filter').value = 'all';
+  $('source').textContent = 'Ukázková data';
+  $('source-note').textContent = ' — fiktivní objednávky pro vyzkoušení.';
+  notify('Ukázková data jsou obnovená.');
+  render();
+};
+$('sample').onclick = () => download('skladpilot-ukazka.csv', csv(demo()));
+$('export').onclick = () => download('skladpilot-kontrola.csv', csv(analysis.map(o => ({
+  ...o,
+  result: o.issues.length ? 'K řešení' : 'Bez nalezené chyby',
+  issues: o.issues.map(i => i.label).join(' | ')
+})), [...columns, 'result', 'issues']));
+$('guide').onclick = () => $('help').showModal();
+$('close-help').onclick = () => $('help').close();
+render();
+</script>
+  </body>
+</html>

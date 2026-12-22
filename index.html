@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SkladPilot — kontrola objednávek</title>
+    <meta name="description" content="Portfolio projekt Lukáše. Kontrola objednávek z CSV a příprava zákaznických zpráv.">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a href="./" class="brand"><span class="brand-icon">S</span>SkladPilot</a>
+      <p class="workspace">PRACOVNÍ PROSTOR</p>
+      <div class="nav-active">
+        ▦ &nbsp; Kontrola objednávek
+      </div>
+      <button id="guide" class="nav-button">? &nbsp; Jak to funguje</button>
+      <div class="sidebar-bottom">
+        <span class="avatar">LB</span>
+        <div>
+          Lukáš<small>Portfolio projekt</small>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <span>Provoz / Objednávky</span><span class="version">Prototyp 0.1</span>
+      </header>
+      <section class="heading">
+        <div>
+          <div class="eyebrow">
+            MÉNĚ KONTROLOVÁNÍ. VÍCE PŘEHLEDU.
+          </div>
+          <h1>Objednávky pod kontrolou.</h1>
+          <p>Najdi problém, ověř údaje a připrav další krok.</p>
+        </div>
+        <div class="actions">
+          <button id="export" class="secondary">Export kontroly</button>
+          <button class="primary upload" id="upload-button">Nahrát CSV</button>
+          <input id="upload" type="file" accept=".csv,text/csv" hidden>
+        </div>
+      </section>
+      <div class="notice">
+        <span>
+        <strong id="source">Ukázková data</strong><span id="source-note"> — fiktivní objednávky pro vyzkoušení.</span></span>
+        <button id="reset">Obnovit ukázku</button>
+      </div>
+      <div id="feedback" role="status" aria-live="polite">
+      </div>
+      <section class="stats" aria-label="Souhrn kontroly">
+        <article>
+          <span>Celkem objednávek</span>
+          <strong id="total">0</strong><small>V aktuálním souboru</small>
+        </article>
+        <article class="warning">
+          <span>Vyžaduje pozornost</span>
+          <strong id="attention">0</strong><small>Nejdřív ověřit, potom odeslat</small>
+        </article>
+        <article>
+          <span>Bez nalezené chyby</span>
+          <strong id="clean">0</strong><small>Podle dostupných pravidel</small>
+        </article>
+      </section>
+      <section class="workbench">
+        <div class="orders-panel">
+          <div class="panel-title">
+            <h2>Objednávky</h2><span id="count" class="count"></span>
+          </div>
+          <div class="toolbar">
+            <label class="search"><span class="sr-only">Hledat objednávku nebo zákazníka</span>
+            <input id="search" type="search" placeholder="Hledat číslo nebo zákazníka…"></label>
+            <select id="filter" aria-label="Filtrovat výsledky">
+              <option value="all">Všechny</option>
+              <option value="attention">K řešení</option>
+              <option value="ok">Bez chyby</option>
+            </select>
+          </div>
+          <div class="list-label">
+            <span>OBJEDNÁVKA / ZÁKAZNÍK</span><span>KONTROLA</span>
+          </div>
+          <div id="orders" class="orders">
+          </div>
+          <div class="list-footer">
+            Data se zpracovávají v tomto prohlížeči. Po obnovení stránky se změny ztratí.
+          </div>
+        </div>
+        <section id="detail" class="detail" aria-label="Detail objednávky">
+        </section>
+      </section>
+      <footer>
+        <span>Kontrola podle pravidel. Návrhy zpráv ze šablon, bez připojeného AI modelu.</span>
+        <button id="sample">Stáhnout ukázkové CSV</button>
+      </footer>
+    </main>
+    <dialog id="help">
+      <button class="close" id="close-help" aria-label="Zavřít">×</button>
+      <div class="eyebrow">
+        SKLADPILOT / PRVNÍ VERZE
+      </div>
+      <h2>Od tabulky k dalšímu kroku.</h2>
+      <p>Importuj CSV, otevři problémovou objednávku a ověř nalezené chyby. Údaje můžeš opravit přímo v detailu a kontrola se přepočítá.</p>
+      <h3>Co kontrolujeme</h3>
+      <p>Chybějící číslo, zákazníka a adresu, formát e-mailu, duplicity, počet kusů, poškození, stav a termín odeslání. Platnost adresy ani existenci e-mailové schránky tato verze neověřuje.</p>
+      <h3>Formát souboru</h3>
+      <p>UTF-8 CSV s čárkou nebo středníkem. Nejvýše 5 MB a 5 000 řádků. Nejjednodušší je upravit ukázkový soubor.</p>
+      <code>id;customer;email;address;quantity;damaged;status;promised_date</code>
+      <p>Stavy: pending (čeká), ready (připraveno), shipped (odesláno). Datum: RRRR-MM-DD. Termín znamená dohodnuté datum odeslání.</p>
+      <h3>Co je zatím návrh</h3>
+      <p>Zprávy vznikají ze šablon. Před použitím je zkontroluj. Aplikace nic sama neodesílá a nepřipojuje se ke skladu ani e-mailu. Skutečné AI je další plánovaný krok.</p>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
