@@ -260,10 +260,37 @@ main:has(#portfolio-demo) header{height:56px}
 @media(max-width:550px){#duplicate-dialog{padding:21px 14px}#duplicate-table :is(td,th){font-size:12px;padding:7px 5px}#duplicate-table th:first-child{font-size:12px}#duplicate-confirm{padding:10px}}
 @media(max-width:950px){.demo-intro{align-items:flex-start;flex-direction:column;gap:13px;padding:20px}.demo-cases button{padding:12px;gap:7px}}
 @media(max-width:600px){.demo-cases{grid-template-columns:1fr}.demo-cases button{padding:10px 18px}.demo-cases button[aria-pressed=true]{box-shadow:inset 3px 0 #b9f574}main:has(#portfolio-demo) header{font-size:12px;gap:10px}}
+/* Language switch */
+.header-tools,#language-switch{display:flex;align-items:center}
+.header-tools{margin-left:auto;gap:14px;min-width:0}
+#language-switch{flex:none;padding:3px;gap:2px;border-radius:10px;border:1px solid #c8d8df;background:#fff}
+#language-switch button{font:600 13px/1.2 "Segoe UI",sans-serif;min-height:32px;padding:6px 12px;border:0;border-radius:7px;background:transparent;color:#36586a;cursor:pointer}
+#language-switch button:hover{background:#edf5f5}
+#language-switch button[aria-pressed=true]{background:#14394a;color:#fff}
+#language-switch button:focus-visible{outline:3px solid #459c50;outline-offset:2px}
+#language-switch b{display:none}
+.login-brand #language-switch{margin-left:auto}
+html[lang=en] .priority-options button{overflow-wrap:normal}
+@media(max-width:720px){
+ #language-switch button{min-width:38px;min-height:36px;padding:5px 8px}
+ #language-switch b{display:inline}
+ #language-switch span{display:none}
+ .header-tools{gap:7px}
+ main header,main:has(#portfolio-demo) header{height:auto;min-height:60px;flex-wrap:wrap;gap:8px;padding:8px 0}
+ .version{font-size:12px;padding:5px 8px}
+ .login-box .login-brand{padding:16px;gap:7px;font-size:19px;flex-wrap:wrap}
+ .sidebar{flex-wrap:wrap;gap:6px}
+}
+@media(max-width:540px){
+ main header:not(:has(.session-bar))>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .header-tools{width:100%;justify-content:space-between;margin:0}
+ .version{border:0;background:transparent;padding:0}
+ .session-bar{width:100%}
+}
 </style></head>
 <body>
 <aside class="sidebar"><a href="#" class="brand"><span class="brand-icon">S</span>SkladPilot</a><p class="workspace">PRACOVNÍ PROSTOR</p><div class="nav-active">▦ &nbsp; Kontrola objednávek</div><button id="guide" class="nav-button">? &nbsp; Jak to funguje</button><div class="sidebar-bottom"><span class="avatar">SP</span><div>SkladPilot<small>Portfolio projekt</small></div></div></aside>
-<main><header><span>Provoz / Objednávky</span><span class="version">Prototyp 0.5.10</span></header>
+<main><header><span>Provoz / Objednávky</span><div class="header-tools"><span class="version">Prototyp 0.5.11</span><div id="language-switch" role="group" aria-label="Jazyk"><button type="button" lang="cs" data-lang="cs" aria-label="Čeština" title="Čeština" aria-pressed="true"><span>Čeština</span><b>CS</b></button><button type="button" lang="en" data-lang="en" aria-label="English" title="English" aria-pressed="false"><span>English</span><b>EN</b></button></div></div></header>
 <section class="heading"><div><div class="eyebrow">MÉNĚ KONTROLOVÁNÍ. VÍCE PŘEHLEDU.</div><h1>Objednávky i příjem pod kontrolou.</h1><p>Najdi problém, ověř údaje a připrav další krok.</p></div><div class="actions"><button id="new-receipt" class="primary">+ Nový příjem</button><button id="export" class="secondary">Export kontroly</button><button class="secondary upload" id="upload-button">Importovat data</button><input id="upload" type="file" accept=".csv,.json,text/csv,application/json" hidden></div></section>
 <div class="notice"><span><strong id="source">Ukázková data</strong><span id="source-note"> — fiktivní objednávky pro vyzkoušení.</span></span><div class="sample-actions"><button id="csv-current" aria-haspopup="dialog">Náhled CSV</button><button id="csv-demo" aria-haspopup="dialog">Ukázka CSV (4 řádky)</button><button id="reset">Obnovit ukázku</button></div></div>
 <p id="storage-status" class="draft-note" role="status" aria-live="polite"></p><div id="feedback" role="status" aria-live="polite"></div><button id="undo-delete" class="secondary" hidden>Vrátit poslední smazání</button>
@@ -355,24 +382,790 @@ main:has(#portfolio-demo) header{height:56px}
 <dialog id="help"><button class="close" id="close-help" aria-label="Zavřít">×</button><div class="eyebrow">SKLADPILOT / PRVNÍ VERZE</div><h2>Od tabulky k dalšímu kroku.</h2><p>Importuj CSV, otevři problémovou objednávku a ověř nalezené chyby. Údaje můžeš opravit přímo v detailu a kontrola se přepočítá.</p><h3>Co kontrolujeme</h3><p>Chybějící číslo, zákazníka a adresu, formát e-mailu, duplicity, počet kusů, poškození, stav a termín odeslání. Platnost adresy ani existenci e-mailové schránky tato verze neověřuje.</p><h3>Formát souboru</h3><p>UTF-8 CSV s čárkou nebo středníkem. Nejvýše 5 MB a 5 000 řádků. Aplikace rozpozná i běžné české hlavičky. V náhledu můžeš ručně přiřadit sloupce nebo vynechat nepotřebná pole. Po potvrzení se nahradí všechna pracovní data. Chybějící údaje zkontroluj v přehledu.</p><code>id;customer;email;address;quantity;damaged;status;promised_date</code><p>Použij stavy pending (čeká), ready (připraveno), shipped (odesláno). Datum může mít formát RRRR-MM-DD nebo D. M. RRRR. Termín znamená dohodnuté datum odeslání.</p><h3>Kontrola trvanlivosti při příjmu</h3><p>Volitelné sloupce: kind, article, required_expiry, actual_expiry. Pro příjem nastav kind na receipt, customer je dodavatel a address místo dodání. Stav a termín odeslání se u příjmu nekontrolují. Datum na zboží musí být stejné nebo pozdější než požadované minimum. Obě data zadávej ve formátu RRRR-MM-DD. Původní CSV bez těchto sloupců dál funguje. Kontrola porovnává sjednaná data; neposuzuje bezpečnost potravin ani dobu zbývající do dneška.</p><h3>Odložené zboží a odvoz</h3><p>V detailu příjmu nastav skutečný stav: odloženo stranou, odvoz domluven nebo odvezeno. Volitelně doplň datum odvozu a interní poznámku. Stav se nemění automaticky. CSV ukládá sloupce handling (held, arranged, collected nebo prázdné), pickup_date a handling_note. Interní poznámka se nevkládá do zprávy dodavateli. Po odvozu se nálezy kratší trvanlivosti a poškození přesunou do historie. Příjem se označí Vyřešeno a zmizí z filtru K řešení, pokud nemá další chyby v údajích.</p><h3>Automatické ukládání</h3><p>Po přidání, úpravě či smazání záznamu, importu nebo obnovení ukázky se aktuální údaje uloží v prohlížeči. Při dalším otevření se obnoví. Sleduj stav uložení nad přehledem. Data se nesynchronizují mezi zařízeními. U lokálního HTML používej stejný soubor ve stejném prohlížeči; přejmenování či přesun může změnit přístup k uloženým datům. Smazání dat prohlížeče nebo anonymní režim může uložená data odstranit. Pro zálohu použij Export kontroly; CSV lze znovu importovat. Po obnovení stránky se rozepsaná zpráva a neuložené formuláře ztratí.</p><h3>Nové příjmy, odvozy a záloha</h3><p>Tlačítkem Nový příjem zadáš vlastní dodávku bez CSV. Číslo se navrhne automaticky, můžeš zadat číslo z dokladu. Jeden záznam představuje jeden artikl a jedno datum na obalu. Přehled Čeká na odvoz zahrnuje odložené zboží a domluvené odvozy. U překročeného termínu odvozu se objeví upozornění. Při smazání je nutné potvrzení; poslední smazání lze vrátit do další změny nebo zavření stránky. Stáhnout zálohu uloží přesnou kopii dat do JSON, kterou obnovíš přes Importovat data. Export kontroly vytvoří tabulku CSV pro prohlížení a sdílení. V záloze ani CSV nejsou rozepsané formuláře a ručně upravené texty zpráv.</p><h3>Vlastní text zprávy</h3><p>Úpravy zůstanou u jednotlivých položek při hledání i filtrování v otevřené stránce. Po změně údajů zkontroluj text nebo obnov šablonu. Před zavřením nebo obnovením stránky zprávu zkopíruj.</p><h3>Co je zatím návrh</h3><p>Zprávy vznikají ze šablon. Před použitím je zkontroluj. Aplikace nic sama neodesílá a nepřipojuje se ke skladu ani e-mailu. Skutečné AI je další plánovaný krok.</p></dialog>
 <script>
 (()=>{
+// Czech is the source language. Translate UI literals, never record values or HTML supplied by a user.
+const translations = Object.freeze({
+ "SkladPilot — kontrola objednávek": "SkladPilot — order checks",
+ "PRACOVNÍ PROSTOR": "WORKSPACE",
+ "▦   Kontrola objednávek": "▦   Order checks",
+ "?   Jak to funguje": "?   How it works",
+ "Portfolio projekt": "Portfolio project",
+ "Provoz / Objednávky": "Operations / Orders",
+ "MÉNĚ KONTROLOVÁNÍ. VÍCE PŘEHLEDU.": "LESS CHECKING. MORE CLARITY.",
+ "Objednávky i příjem pod kontrolou.": "Orders and receipts at a glance.",
+ "Najdi problém, ověř údaje a připrav další krok.": "Find issues, check the details and decide what to do next.",
+ "+ Nový příjem": "+ New receipt",
+ "Export kontroly": "Export report",
+ "Importovat data": "Import data",
+ "Ukázková data": "Sample data",
+ "— fiktivní objednávky pro vyzkoušení.": "— fictional orders for practice.",
+ "Náhled CSV": "CSV preview",
+ "Ukázka CSV (4 řádky)": "Sample CSV (4 rows)",
+ "Obnovit ukázku": "Reset demo",
+ "Vrátit poslední smazání": "Undo last deletion",
+ "Souhrn kontroly": "Review summary",
+ "Celkem záznamů": "Total records",
+ "V aktuálním souboru": "In the current file",
+ "Vyžaduje pozornost": "Needs attention",
+ "Zobrazit k řešení": "Show issues",
+ "Čeká na odvoz": "Awaiting pickup",
+ "Zobrazit čekající": "Show pending",
+ "Vyřešeno odvozem": "Picked up",
+ "Uzavřené příjmy": "Resolved receipts",
+ "Počet záznamů podle priority": "Record count by priority",
+ "Priorita": "Priority",
+ "Jak určujeme prioritu?": "How is priority set?",
+ "Kritická": "Critical",
+ "Vysoká": "High",
+ "Střední": "Medium",
+ "Nízká": "Low",
+ "Řazení záznamů": "Sort records",
+ "Podle priority": "By priority",
+ "Původní pořadí": "Original order",
+ "Objednávky a příjem": "Orders and receipts",
+ "Hledat objednávku nebo zákazníka": "Search orders or customers",
+ "Číslo, kontakt nebo artikl…": "ID, contact or product…",
+ "Filtrovat výsledky": "Filter results",
+ "Všechny": "All",
+ "Jen příjmy": "Receipts only",
+ "K řešení": "Needs action",
+ "Bez chyby": "No issues",
+ "Vyřešeno": "Resolved",
+ "← Zpět na všechny záznamy": "← Back to all records",
+ "ZÁZNAM / KONTAKT": "RECORD / CONTACT",
+ "KONTROLA": "STATUS",
+ "Potvrzené údaje se ukládají v tomto prohlížeči. Rozepsané zprávy zůstávají u položek do obnovení stránky. Záloha JSON obsahuje potvrzená data.": "Confirmed changes are saved in this browser. Each draft stays with its item until you reload the page. JSON backups include confirmed data.",
+ "Detail záznamu": "Record details",
+ "Kontrola podle pravidel. Návrhy zpráv ze šablon, bez připojeného AI modelu.": "Rule-based checks and message templates. No AI model is connected.",
+ "Stáhnout zálohu": "Download backup",
+ "Stáhnout ukázkové CSV": "Download sample CSV",
+ "Zavřít porovnání": "Close comparison",
+ "Možná duplicita": "Possible duplicate",
+ "Porovnat s řádkem": "Compare with row",
+ "Porovnání řádků": "Compare rows",
+ "Zrušit": "Cancel",
+ "Obě položky jsou v pořádku": "Keep both items",
+ "Potvrdit odstranění": "Confirm removal",
+ "Zavřít vysvětlení priorit": "Close priority guide",
+ "Pravidla kontroly": "Review rules",
+ "Co řešit nejdřív?": "What needs attention first?",
+ "Každý řádek se započítá jen jednou podle nejzávažnějšího otevřeného problému. Po opravě se priorita přepočítá.": "Each row is counted once, based on the most serious open issue. Its priority updates after a correction.",
+ "Uplynul termín odeslání nebo odvozu. Nejstarší prodlení se zobrazí první.": "Shipping or pickup is overdue. The oldest overdue record appears first.",
+ "Poškozené zboží, nesprávné množství, problém s trvanlivostí nebo předčasně potvrzený odvoz.": "Damaged goods, incorrect quantity, a shelf life issue or a pickup marked complete too early.",
+ "Chyba v kontaktu, adrese či jiných údajích nebo nedokončený odvoz.": "Incorrect contact, address or other details, or an outstanding pickup.",
+ "Možná duplicita bez dalšího problému. Před expedicí ji ověř.": "A possible duplicate with no other issues. Check it before shipping.",
+ "Součty platí pro celý soubor. Řazení mění jen hlavní přehled. Náhled CSV zachovává pořadí řádků v souboru.": "Counts cover the entire file. Sorting affects the main list only. The CSV preview keeps the original row order.",
+ "Zrušit nový příjem": "Cancel new receipt",
+ "PŘÍJEM OD DODAVATELE": "INCOMING DELIVERY",
+ "Nový příjem": "New receipt",
+ "Jeden záznam pro jeden artikl a jedno datum na obalu. Pole s * jsou povinná. Chybějící kontakt či místo dodání lze doplnit později; kontrola je označí.": "Use one record per product and expiry date. Fields marked * are required. You can add missing contact or delivery details later. The review will flag them.",
+ "Přidat a zkontrolovat": "Add and check",
+ "Zavřít náhled CSV": "Close CSV preview",
+ "NÁHLED CSV": "CSV PREVIEW",
+ "Aktuální data": "Current data",
+ "Filtr platí jen pro náhled. Stažené CSV obsahuje všechny záznamy včetně uložených úprav.": "This filter only affects the preview. The CSV download includes all records and saved changes.",
+ "Filtr náhledu CSV": "CSV preview filter",
+ "Objednávky k řešení": "Orders needing action",
+ "Stránky náhledu CSV": "CSV preview pages",
+ "Předchozí": "Previous",
+ "První stránka": "First page",
+ "Poslední stránka": "Last page",
+ "Další": "Next",
+ "Další sloupce zobrazíš posunutím tabulky do strany.": "Scroll sideways to see more columns.",
+ "Aktuální záznamy": "Current records",
+ "Zavřít": "Close",
+ "Stáhnout celé CSV": "Download full CSV",
+ "Zavřít náhled": "Close preview",
+ "IMPORT CSV": "CSV IMPORT",
+ "Zkontroluj přiřazení sloupců": "Check column mapping",
+ "Ověř číslo dokladu, zákazníka nebo dodavatele a počet kusů. U více položek jedné objednávky přiřaď i artikl nebo jeho kód.": "Check the document number, customer or supplier, and quantity. For orders with several items, also map the product name or code.",
+ "Náhled dat": "Data preview",
+ "Ukázka pracuje jen s fiktivními daty. Uložené záznamy se nezmění.": "This example uses fictional data. Your saved records will stay unchanged.",
+ "Import nahradí všechny aktuální záznamy včetně příjmů. Nejdřív si můžeš": "Importing replaces all current records, including receipts. You can first",
+ "stáhnout zálohu": "download a backup",
+ "Stáhnout ukázku (4 řádky)": "Download sample (4 rows)",
+ "Pokračovat k importu": "Continue to import",
+ "SKLADPILOT / PRVNÍ VERZE": "SKLADPILOT / GETTING STARTED",
+ "Od tabulky k dalšímu kroku.": "From spreadsheet to action.",
+ "Importuj CSV, otevři problémovou objednávku a ověř nalezené chyby. Údaje můžeš opravit přímo v detailu a kontrola se přepočítá.": "Import a CSV, open a flagged order and review the issues. Edit the details to run the checks again.",
+ "Co kontrolujeme": "What we check",
+ "Chybějící číslo, zákazníka a adresu, formát e-mailu, duplicity, počet kusů, poškození, stav a termín odeslání. Platnost adresy ani existenci e-mailové schránky tato verze neověřuje.": "We check for missing IDs, customers and addresses. We also check email format, duplicate rows, quantities, damage, status and shipping deadlines. The app cannot verify whether an address or mailbox exists.",
+ "Formát souboru": "File format",
+ "UTF-8 CSV s čárkou nebo středníkem. Nejvýše 5 MB a 5 000 řádků. Aplikace rozpozná i běžné české hlavičky. V náhledu můžeš ručně přiřadit sloupce nebo vynechat nepotřebná pole. Po potvrzení se nahradí všechna pracovní data. Chybějící údaje zkontroluj v přehledu.": "Use a UTF-8 CSV with commas or semicolons, up to 5 MB and 5,000 rows. The app recognises common Czech headers. Map or skip columns in the preview. Confirming replaces all current data. Check missing details in the main list.",
+ "Použij stavy pending (čeká), ready (připraveno), shipped (odesláno). Datum může mít formát RRRR-MM-DD nebo D. M. RRRR. Termín znamená dohodnuté datum odeslání.": "Use pending, ready or shipped for order status. Dates may use YYYY-MM-DD or D. M. YYYY. The deadline is the agreed shipping date.",
+ "Kontrola trvanlivosti při příjmu": "Checking shelf life on receipt",
+ "Volitelné sloupce: kind, article, required_expiry, actual_expiry. Pro příjem nastav kind na receipt, customer je dodavatel a address místo dodání. Stav a termín odeslání se u příjmu nekontrolují. Datum na zboží musí být stejné nebo pozdější než požadované minimum. Obě data zadávej ve formátu RRRR-MM-DD. Původní CSV bez těchto sloupců dál funguje. Kontrola porovnává sjednaná data; neposuzuje bezpečnost potravin ani dobu zbývající do dneška.": "Optional columns include kind, article, required_expiry and actual_expiry. For incoming goods use receipt as the kind, the supplier as customer and the delivery location as address. Order status and shipping deadlines do not apply. The expiry date on the goods must be on or after the minimum date. Use YYYY-MM-DD for both. Older CSVs still work. This check compares the agreed dates only. It cannot assess food safety or remaining shelf life today.",
+ "Odložené zboží a odvoz": "Goods on hold and pickups",
+ "V detailu příjmu nastav skutečný stav: odloženo stranou, odvoz domluven nebo odvezeno. Volitelně doplň datum odvozu a interní poznámku. Stav se nemění automaticky. CSV ukládá sloupce handling (held, arranged, collected nebo prázdné), pickup_date a handling_note. Interní poznámka se nevkládá do zprávy dodavateli. Po odvozu se nálezy kratší trvanlivosti a poškození přesunou do historie. Příjem se označí Vyřešeno a zmizí z filtru K řešení, pokud nemá další chyby v údajích.": "Set the status to Set aside, Pickup arranged or Picked up. You can add a pickup date and an internal note. The status changes only when you update it. CSV fields include handling (held, arranged, collected or empty), pickup_date and handling_note. Supplier messages omit internal notes. After pickup, damage and short shelf life move to the history. If there are no other issues, the receipt is resolved and leaves the Needs action list.",
+ "Automatické ukládání": "Automatic saving",
+ "Po přidání, úpravě či smazání záznamu, importu nebo obnovení ukázky se aktuální údaje uloží v prohlížeči. Při dalším otevření se obnoví. Sleduj stav uložení nad přehledem. Data se nesynchronizují mezi zařízeními. U lokálního HTML používej stejný soubor ve stejném prohlížeči; přejmenování či přesun může změnit přístup k uloženým datům. Smazání dat prohlížeče nebo anonymní režim může uložená data odstranit. Pro zálohu použij Export kontroly; CSV lze znovu importovat. Po obnovení stránky se rozepsaná zpráva a neuložené formuláře ztratí.": "Confirmed edits, deletions, imports and resets are saved in this browser and restored when you reopen the page. Check the save status above the list. Data stays on this device. Use the same offline file and browser. Moving the file, clearing browser data or using private mode may leave you without your records. Download a backup before making changes. Reloading discards message drafts and unsaved form entries.",
+ "Nové příjmy, odvozy a záloha": "New receipts, pickups and backups",
+ "Tlačítkem Nový příjem zadáš vlastní dodávku bez CSV. Číslo se navrhne automaticky, můžeš zadat číslo z dokladu. Jeden záznam představuje jeden artikl a jedno datum na obalu. Přehled Čeká na odvoz zahrnuje odložené zboží a domluvené odvozy. U překročeného termínu odvozu se objeví upozornění. Při smazání je nutné potvrzení; poslední smazání lze vrátit do další změny nebo zavření stránky. Stáhnout zálohu uloží přesnou kopii dat do JSON, kterou obnovíš přes Importovat data. Export kontroly vytvoří tabulku CSV pro prohlížení a sdílení. V záloze ani CSV nejsou rozepsané formuláře a ručně upravené texty zpráv.": "Use New receipt to enter a delivery without a CSV. You can replace the suggested ID with the document number. Use one row per product and expiry date. Awaiting pickup includes goods set aside and scheduled pickups. The app flags overdue pickups. Confirm deletions and undo the last deletion before another change or closing the page. Download backup creates a JSON copy for Import data. Export report creates a CSV for sharing. Both exclude unsaved forms and edited messages.",
+ "Vlastní text zprávy": "Custom messages",
+ "Úpravy zůstanou u jednotlivých položek při hledání i filtrování v otevřené stránce. Po změně údajů zkontroluj text nebo obnov šablonu. Před zavřením nebo obnovením stránky zprávu zkopíruj.": "Drafts stay with their items when you search or filter. Review the text or restore the template after editing details. Copy your message before closing or reloading the page.",
+ "Co je zatím návrh": "About the drafts",
+ "Zprávy vznikají ze šablon. Před použitím je zkontroluj. Aplikace nic sama neodesílá a nepřipojuje se ke skladu ani e-mailu. Skutečné AI je další plánovaný krok.": "Check each template before using it. The app does not send messages or connect to a warehouse or email account. AI integration is planned.",
+ "Přihlášení · SkladPilot": "Sign in · SkladPilot",
+ "První nastavení": "First-time setup",
+ "Pro každý účet zvol jiné heslo o délce 12 až 128 znaků. Po uložení se přihlásíš jako administrátor.": "Choose a different password for each account, using 12 to 128 characters. You will be signed in as the administrator.",
+ "Administrátor · admin": "Administrator · admin",
+ "Vedoucí · vedouci": "Manager · vedouci",
+ "Skladník · skladnik": "Warehouse worker · skladnik",
+ "Vytvořit účty a přihlásit se": "Create accounts and sign in",
+ "Přihlášení": "Sign in",
+ "Uživatelské jméno": "Username",
+ "např. skladnik": "e.g. skladnik",
+ "Heslo": "Password",
+ "Přihlásit se": "Sign in",
+ "Ukázka ze skladové praxe": "A warehouse case study",
+ "Co dnes brzdí expedici?": "What’s holding up shipping today?",
+ "Projdi zpožděnou objednávku, poškozené zboží a krátkou trvanlivost. U každého případu uvidíš důvod a další krok.": "Review a late order, damaged goods and a short shelf life. See what went wrong and what to do next.",
+ "Vyzkoušet ukázku": "Try the demo",
+ "Příklady ze skladu": "Warehouse examples",
+ "Zpožděná zásilka": "Late shipment",
+ "Poškozeno 5 z 20 kusů": "5 of 20 units damaged",
+ "Trvanlivost pod minimem": "Shelf life below minimum",
+ "Proč jsem vytvořil SkladPilot": "Why I built SkladPilot",
+ "Ve skladu jsem řešil dodávky s kratší trvanlivostí, než jsme objednali. Zboží jsme odložili stranou a s dodavatelem domluvili odvoz. Tenhle postup jsem převedl do aplikace.": "At the warehouse, we sometimes received goods with a shorter shelf life than agreed. We set them aside and arranged pickup with the supplier. I built that process into SkladPilot.",
+ "Vyzkoušej si kontrolu": "Try a review",
+ "Vyber případ s pěti poškozenými kusy, otevři návrh zprávy a uprav ho. Potom najdi objednávku OBJ-1042, doplň fiktivní adresu a sleduj změnu počtu problémů.": "Open the case with five damaged units and edit the message draft. Then find order OBJ-1042, enter a fictional delivery address and watch the issue count change.",
+ "Co ukázka obsahuje": "How this demo works",
+ "Každý problémový řádek dostane jednu prioritu. Ukázka běží v prohlížeči a po obnovení se změny ztratí. Zprávy vznikají ze šablon. Nic se neodesílá.": "Each flagged row gets one priority. Reloading resets the demo. Messages come from templates and are never sent automatically.",
+ "Plná místní verze přidává server v Node.js, databázi SQLite, přihlášení, oprávnění, historii změn a čtení dodacích listů pomocí OCR.": "The full local version adds a Node.js server, SQLite, sign-in, role permissions, change history and OCR for delivery notes.",
+ "Databáze SQLite": "SQLite database",
+ "Server na tomto počítači ukládá společná data pro všechna jeho okna. Obnovením stránky načteš nejnovější stav. Import a obnovení ukázky nahradí celou sadu v databázi. Offline soubor má vlastní data.": "All windows connected to this local server share data. Reload for the latest version. Importing or resetting replaces the entire dataset. The offline file stores its data separately.",
+ "Nezaznamenáno": "Not recorded",
+ "Odloženo stranou": "Set aside",
+ "Odvoz domluven": "Pickup arranged",
+ "Odvezeno": "Picked up",
+ "Příjem může znovu otevřít jen vedoucí.": "Only a manager can reopen this receipt.",
+ "Domluvený odvoz může zrušit jen vedoucí.": "Only a manager can cancel an arranged pickup.",
+ "Odvoz domlouvá vedoucí.": "A manager must arrange pickup.",
+ "Nejdřív musí vedoucí u tohoto příjmu uložit „Odvoz domluven“.": "A manager must save “Pickup arranged” on this receipt first.",
+ "Neplatný formát uložených dat.": "Invalid saved data format.",
+ "Neplatný uložený záznam.": "Invalid saved record.",
+ "Nutnost kontroly": "Review required",
+ "Bez nalezené chyby": "No issues found",
+ "Maximum je 5 000 záznamů.": "Maximum of 5,000 records.",
+ "Maximum je 256 sloupců.": "Maximum of 256 columns.",
+ "Neočekávaná uvozovka v CSV.": "Unexpected quotation mark in CSV.",
+ "Za uzavírací uvozovkou musí být oddělovač.": "A delimiter must follow a closing quotation mark.",
+ "V souboru chybí uzavírací uvozovka.": "Missing closing quotation mark in file.",
+ "CSV musí obsahovat hlavičku a alespoň jednu objednávku.": "The CSV must include a header and at least one order.",
+ "Zkontroluj přiřazení sloupců.": "Check column mapping.",
+ "Hlavička obsahuje opakovaný název sloupce. Každé pole přiřaď jen jednou.": "Duplicate column header. Assign each field only once.",
+ "Chybí sloupce:": "Missing columns:",
+ "Hlavička obsahuje opakovaný název sloupce.": "Duplicate column header.",
+ "Chybí číslo objednávky": "Missing order number",
+ "Doplň číslo podle původního dokladu.": "Enter the number from the original document.",
+ "Duplicitní číslo k ověření": "Possible duplicate ID",
+ "Ověř podle dokladu, jestli sem patří oba řádky.": "Check the document to see whether both rows belong here.",
+ "Chybí zákazník": "Missing customer",
+ "Doplň název zákazníka.": "Enter the customer’s name.",
+ "Neplatný nebo chybějící e-mail": "Missing or invalid email",
+ "Ověř kontaktní e-mail; zprávu zatím neodesílej.": "Verify the email address before sending a message.",
+ "Chybí adresa": "Missing address",
+ "Vyžádej si úplnou doručovací adresu.": "Ask for the full delivery address.",
+ "Neplatný počet kusů": "Invalid quantity",
+ "Počet musí být celé číslo větší než nula.": "Enter a whole number greater than zero.",
+ "Neplatný počet poškozených kusů": "Invalid damaged quantity",
+ "Zadej celé číslo od nuly do celkového počtu kusů.": "Enter a whole number between zero and the total quantity.",
+ "Odlož poškozené kusy stranou a domluv postup s dodavatelem.": "Set damaged units aside and agree on the next step with the supplier.",
+ "Ověř celkový počet kusů.": "Check the total quantity.",
+ "Ověř dostupnost náhradního zboží a nový termín.": "Check replacement availability and the new shipping date.",
+ "Poškozené zboží": "Damaged goods",
+ "Zdokumentuj poškození.": "Document the damage.",
+ "Neznámý typ záznamu": "Unknown record type",
+ "Vyber objednávku nebo příjem.": "Select an order or a receipt.",
+ "Neznámý stav": "Unknown status",
+ "Vyber čeká, připraveno nebo odesláno.": "Select Pending, Ready or Shipped.",
+ "Chybí nebo je neplatný termín": "Missing or invalid deadline",
+ "Doplň dohodnutý termín ve formátu RRRR-MM-DD.": "Enter the agreed date as YYYY-MM-DD.",
+ "Po termínu odeslání": "Shipping overdue",
+ "Ověř aktuální termín; zákazníkovi neslibuj neověřené datum.": "Check the current deadline before promising a date to the customer.",
+ "Chybí artikl": "Missing product",
+ "Doplň název přijatého zboží.": "Enter the name of the product received.",
+ "Zkontroluj s vedoucím datum příjmu pro výpočet minima.": "Confirm the receipt date with a manager to calculate the minimum.",
+ "Doplň skutečné datum z obalu.": "Enter the expiry date on the packaging.",
+ "Doplň požadované minimum i skutečné datum z obalu.": "Enter both the minimum expiry date and the date on the packaging.",
+ "Kratší trvanlivost než požadovaná": "Shelf life below the agreed minimum",
+ "Neplatné datum výroby nebo příjmu": "Invalid production or receipt date",
+ "Výroba nesmí být později než příjem.": "The production date cannot be later than the receipt date.",
+ "Datum na obalu přesahuje limit": "The date on the packaging exceeds the limit of",
+ "dní od": "days from",
+ "výroby": "production",
+ "příjmu": "receipt",
+ ". Nejzazší datum je": ". The latest possible date is",
+ ". Ověř obal a doklad.": ". Check the packaging and delivery note.",
+ "Pro výpočet maxima chybí datum příjmu nebo limit artiklu.": "The receipt date or product limit is missing. The maximum date cannot be calculated.",
+ "Neznámý stav řešení": "Unknown resolution status",
+ "Vyber stav řešení příjmu.": "Select a resolution status for this receipt.",
+ "Neplatné datum odvozu": "Invalid pickup date",
+ "Oprav datum odvozu.": "Correct the pickup date.",
+ "Po termínu odvozu": "Pickup overdue",
+ "Ověř s dodavatelem, zda byl odvoz proveden. Pokud ano, nastav Odvezeno; jinak dohodni další termín.": "Ask the supplier if the goods were collected. If so, select Picked up. Otherwise, agree on a new date.",
+ "Datum provedeného odvozu je v budoucnosti": "The recorded pickup date is in the future",
+ "Oprav datum skutečného odvozu nebo nastav Odvoz domluven.": "Correct the pickup date or select Pickup arranged.",
+ "Domluv s dodavatelem odvoz.": "Arrange pickup with the supplier.",
+ "Po předání zboží potvrď odvoz.": "Confirm pickup once the goods have been handed over.",
+ "Rozpracované zprávy se zahodí.": "Unsaved message drafts will be lost.",
+ "Zkontrolovat": "Review",
+ "Vlastní text": "Custom text",
+ "Šablona": "Template",
+ "Údaje se změnily. Před kopírováním porovnej rozepsanou zprávu s aktuálním záznamem.": "Details have changed. Compare your draft with the current record before copying it.",
+ "Vlastní text zůstane u této položky při filtrování a přepínání záznamů do obnovení stránky.": "Your custom text stays with this item when you filter or switch records, until you reload the page.",
+ "Zkontroluj údaje a postup. Zpráva se automaticky neodesílá.": "Check the details and next step. This message is not sent automatically.",
+ "Nahradit vlastní text aktuální šablonou?": "Replace your draft with the current template?",
+ "Zahodit neuložené změny a odhlásit se?": "Discard unsaved changes and sign out?",
+ "Ukládám do SQLite…": "Saving to SQLite…",
+ "Nejdřív obnov stránku a načti aktuální data.": "Reload the page to get the latest data first.",
+ "Uloženo v databázi SQLite ·": "Saved to SQLite ·",
+ "Změny jsou jen v tomto okně. Stáhni zálohu a obnov stránku.": "Changes are only in this window. Download a backup and reload the page.",
+ "Neuloženo do databáze.": "Could not save to the database.",
+ "Ukládání pozastaveno: původní data se nepodařilo načíst. Aktuální změny zálohuj. Nové ukládání zahájíš potvrzeným importem nebo obnovením ukázky.": "Saving paused because the original data could not be loaded. Back up your changes. Confirm an import or reset the demo to resume saving.",
+ "Uloženo v tomto prohlížeči ·": "Saved in this browser ·",
+ "Změny se nepodařilo uložit. Před zavřením stáhni zálohu; změny jsou pouze v otevřené stránce.": "Save failed. Download a backup before closing. Changes are only on this page.",
+ "Zahodit rozepsané změny ve formuláři?": "Discard unsaved form changes?",
+ "Nejdřív obnov uložená data.": "Reload the saved data first.",
+ "Po termínu odeslání ·": "Shipping overdue ·",
+ "Po termínu odvozu ·": "Pickup overdue ·",
+ "Poškozeno": "Damaged",
+ "z": "of",
+ "na řádku": "on row",
+ "Záznam": "Record",
+ "po úpravě už neodpovídá filtru.": "no longer matches the filter after your edit.",
+ "Bez čísla": "No ID",
+ "Neznámý kontakt": "Unknown contact",
+ "Žádné záznamy neodpovídají filtru.": "No records match the filter.",
+ "Zatím nemáš žádné záznamy. Přidej první příjem tlačítkem Nový příjem.": "No records yet. Select New receipt to add your first delivery.",
+ "Číslo příjmu": "Receipt number",
+ "Číslo objednávky": "Order number",
+ "Dodavatel": "Supplier",
+ "Zákazník": "Customer",
+ "Artikl": "Product",
+ "Celkem kusů": "Total units",
+ "Poškozené kusy": "Damaged units",
+ "Kontaktní e-mail": "Contact email",
+ "Místo dodání": "Delivery location",
+ "Doručovací adresa": "Shipping address",
+ "Minimální datum trvanlivosti": "Minimum expiry date",
+ "Datum na dodaném zboží": "Expiry date on goods",
+ "Datum odvozu (volitelné)": "Pickup date (optional)",
+ "Interní poznámka k domluvě": "Internal pickup note",
+ "Termín odeslání": "Ship by",
+ "Minimální trvanlivost (volitelné)": "Minimum expiry (optional)",
+ "Dodaná trvanlivost (volitelné)": "Actual expiry (optional)",
+ "Čeká": "Pending",
+ "Připraveno": "Ready",
+ "Odesláno": "Shipped",
+ "Odvoz je domluvený. Po předání zboží vyber „Odvezeno“ a zkontroluj skutečné datum odvozu.": "Pickup has been arranged. After handing over the goods, choose Picked up and verify the actual pickup date.",
+ "Odvoz už je potvrzený.": "Pickup has already been confirmed.",
+ "DETAIL PŘÍJMU": "RECEIPT DETAILS",
+ "DETAIL OBJEDNÁVKY": "ORDER DETAILS",
+ "· ŘÁDEK": "· ROW",
+ "E-mail není vyplněn": "No email provided",
+ "Artikl není vyplněn": "No product specified",
+ "Zrušit úpravu": "Cancel edit",
+ "Zobrazit a opravit údaje": "View and edit details",
+ "Odstranit tento řádek": "Remove this row",
+ "Smazat záznam": "Delete record",
+ "zákazníkovi": "to the customer",
+ "Historie změn": "Change history",
+ "bez čísla": "without an ID",
+ "Návrh je zkopírovaný. Před odesláním ho zkontroluj.": "Draft copied. Check it before sending.",
+ "Text zkopíruj pomocí Ctrl+C.": "Press Ctrl+C to copy the text.",
+ "Údaje byly aktualizovány a znovu zkontrolovány.": "Details updated and checked again.",
+ "Zobrazeny všechny záznamy.": "Showing all records.",
+ "Zahodit rozepsaný nový příjem?": "Discard this new receipt?",
+ "Vlastní pracovní data": "Workspace data",
+ "— místní databáze SQLite.": "— local SQLite database.",
+ "Nový příjem byl přidán a zkontrolován.": "New receipt added and checked.",
+ "— včetně ručně zadaných příjmů.": "— includes manually entered receipts.",
+ "Příjem": "Receipt",
+ "Objednávka": "Order",
+ "Porovnání řádků ·": "Compare rows ·",
+ "Kontakt": "Contact",
+ "Kusů": "Units",
+ "Stav": "Status",
+ "Řádky se liší. Zkontroluj zvýrazněné údaje a ověř, zda do dokladu patří obě položky.": "These rows differ. Check the highlighted details and confirm whether both items belong on this document.",
+ "Všechny údaje se shodují. Ověř podle dokladu, jestli tu má být položka jednou, nebo dvakrát.": "All details match. Check the original document to see if the item should appear once or twice.",
+ "Potvrzením ponecháš oba řádky a uzavřeš jen kontrolu této dvojice.": "Confirming keeps both rows and closes the review for this pair only.",
+ "Odstranění můžeš vrátit do další změny dat nebo obnovení stránky.": "You can undo a removal until you change the data again or reload the page.",
+ "Se smazaným řádkem zmizí i jeho rozepsaná zpráva.": "Removing this row will also remove its message draft.",
+ "Odstranit jen řádek": "Remove only row",
+ "Změnu se nepodařilo uložit.": "Could not save the change.",
+ "jsou potvrzené.": "have been confirmed.",
+ "jsou zpět ke kontrole.": "need reviewing again.",
+ "Zbývají další dvojice k ověření.": "More pairs still need review.",
+ "Smazání se nezdařilo.": "Delete failed.",
+ "Odstranění se nezdařilo.": "Removal failed.",
+ "Záznam byl smazán. Smazání můžeš vrátit tlačítkem nad přehledem.": "Record deleted. Use the button above the list to undo.",
+ "Vrácení se nezdařilo.": "Undo failed.",
+ "Poslední smazání bylo vráceno.": "Last deletion undone.",
+ "Otevřít detail": "Open details",
+ "řádek": "row",
+ "Chybí nebo je neplatné datum trvanlivosti": "Missing or invalid expiry date",
+ "Datum na obalu přesahuje limit artiklu": "Expiry date exceeds the product limit",
+ "Chybí údaje pro výpočet trvanlivosti": "Missing data for shelf life calculation",
+ "· Dvojice ověřena": "· Pair verified",
+ "Ověřeno · položky ponechány": "Verified · both items kept",
+ "řádky": "rows",
+ "řádků": "rows",
+ "Aby se vybraný záznam zobrazil, zrušili jsme filtrování přehledu.": "The list filters were cleared to show the selected record.",
+ "Stránka": "Page",
+ "0 záznamů": "0 records",
+ "Doklad": "Document",
+ "Ks": "Qty",
+ "Kontrola": "Check",
+ "Termín / příjem": "Deadline / receipt",
+ "Náhled": "Preview",
+ "· K řešení": "· Needs action",
+ "· Možné duplicity": "· Possible duplicates",
+ ". Nepřiřazené údaje zůstanou prázdné –": ". Unmapped fields will stay empty –",
+ "UKÁZKA CSV": "SAMPLE CSV",
+ "Sloupec": "Column",
+ "Vynechat": "Skip",
+ "— importováno do tohoto prohlížeče.": "— imported into this browser.",
+ "Fiktivní objednávky": "Sample orders",
+ "Import se nezdařil.": "Import failed.",
+ "Původní data zůstala zachována.": "Your original data was preserved.",
+ "Soubor je větší než 5 MB.": "File exceeds 5 MB.",
+ "Import se nezdařil:": "Import failed:",
+ "Obnovit ukázku a zahodit rozepsané změny?": "Reset the demo and discard your changes?",
+ "— pouze pro tuto kartu.": "— this tab only.",
+ "Ukázka je opět v původním stavu.": "The demo is back to its original state.",
+ "Obnovit ukázku? Aktuální i uložené údaje se nahradí. Pro zálohu nejdřív použij Stáhnout zálohu.": "Reset the demo? This will replace all current and saved records. Select Download backup first to keep a copy.",
+ "— fiktivní záznamy pro vyzkoušení.": "— fictional records for practice.",
+ "Ukázková data byla obnovena.": "Sample data restored.",
+ "— vyřešeno odvozem": "— resolved by pickup",
+ "Ověřeno s řádkem": "Verified with row",
+ "— obě položky ponechány": "— both items kept",
+ "Záloha je připravena ke stažení. Obnovíš ji tlačítkem Importovat data.": "Backup ready to download. Restore it using Import data.",
+ "— obnoveno z tohoto prohlížeče.": "— restored from this browser.",
+ "Obnovena uložená data ·": "Restored saved data ·",
+ "Automaticky se ukládají potvrzené změny údajů a importy. Rozepsané zprávy zůstanou v otevřené stránce.": "Confirmed edits and imports are saved automatically. Draft messages stay on this page.",
+ "Fiktivní data zůstávají v této kartě. Obnovením stránky ukázku vrátíš do původního stavu.": "This demo uses fictional data in this tab. Reload the page to reset it.",
+ "Tento záznam byl změněn. Vyber „Obnovit ukázku“.": "This record has changed. Select Reset demo.",
+ "Na serveru je novější verze. Než ji načteš, zkopíruj si rozepsané změny. Zavři úpravu nebo obnov stránku.": "Newer data is available. Copy your unsaved changes before loading it. Close the editor or reload the page.",
+ "Aktualizováno ze serveru ·": "Updated from server ·",
+ "Načteno z místní databáze SQLite · verze dat": "Loaded from local SQLite database · revision",
+ "Automatická aktualizace se nezdařila. Zkontroluj připojení k serveru.": "Automatic refresh failed. Check your connection to the server.",
+ "Aplikaci se nepodařilo načíst. Ověř, že server běží, a obnov stránku.": "Could not load the app. Check that the server is running and reload the page.",
+ "E-mail": "Email",
+ "Adresa": "Address",
+ "Počet kusů": "Quantity",
+ "Stav objednávky": "Order status",
+ "Typ záznamu": "Record type",
+ "Kód artiklu": "Product code",
+ "ID artiklu": "Product ID",
+ "Stav řešení": "Resolution status",
+ "Datum odvozu": "Pickup date",
+ "Interní poznámka": "Internal note",
+ "Datum příjmu": "Receipt date",
+ "Datum výroby": "Production date",
+ "Celková trvanlivost (dny)": "Total shelf life (days)",
+ "Minimum při příjmu (dny)": "Minimum on receipt (days)",
+ "Administrátor": "Administrator",
+ "Vedoucí": "Manager",
+ "Skladník": "Warehouse worker",
+ "Odvoz můžeš potvrdit po předání zboží, jakmile vedoucí uloží „Odvoz domluven“.": "You can confirm pickup after a manager saves “Pickup arranged” and the goods have been handed over.",
+ "Můžeš upravovat příjmy a domlouvat odvozy. Mazání a import spravuje administrátor.": "You can edit receipts and arrange pickups. An administrator handles deletions and imports.",
+ "Změna hesla": "Change password",
+ "Správa účtů": "Manage accounts",
+ "· neaktivní": "· inactive",
+ "Prázdné pole ponechá heslo beze změny. Uložení odhlásí upravený účet.": "Leave blank to keep the current password. Saving signs the edited account out.",
+ "Zadej jméno bez diakritiky a nastav počáteční heslo.": "Enter a username without accents and set an initial password.",
+ "Účet byl uložen.": "Account saved.",
+ "Změnit heslo": "Change password",
+ "Odhlásit se": "Sign out",
+ "SKLADPILOT · ÚČTY": "SKLADPILOT · ACCOUNTS",
+ "Současné heslo": "Current password",
+ "Nové heslo · minimálně 12 znaků": "New password · at least 12 characters",
+ "Změnit heslo a odhlásit se": "Change password and sign out",
+ "Účet": "Account",
+ "+ Přidat účet": "+ Add account",
+ "Jméno · 3 až 32 znaků": "Username · 3 to 32 characters",
+ "např. jana": "e.g. jane",
+ "Účet je aktivní": "Account is active",
+ "Uložit účet": "Save account",
+ "Číslo dokladu": "Document number",
+ "Firma": "Company",
+ "Typ": "Type",
+ "Minimální trvanlivost": "Minimum expiry",
+ "Datum na obalu": "Expiry date on packaging",
+ "Vytvoření": "Created",
+ "Úprava údajů": "Details edited",
+ "Změna stavu řešení": "Resolution status changed",
+ "Smazání": "Deleted",
+ "Vrácení smazání": "Deletion undone",
+ "Obě položky potvrzeny": "Both items confirmed",
+ "Vrácení ke kontrole": "Reopened for review",
+ "Zrušení potvrzení po změně dat": "Confirmation cleared after an edit",
+ "Porovnané řádky v době kontroly": "Rows compared at the time of review",
+ "Kontrola duplicity": "Duplicate review",
+ "Nový artikl": "New product",
+ "Změna artiklu": "Product updated",
+ "Minimum při příjmu ve dnech": "Minimum days on receipt",
+ "Název": "Name",
+ "Dostupnost": "Availability",
+ "Max. trvanlivost ve dnech": "Maximum shelf life in days",
+ "Aktivní": "Active",
+ "Neaktivní": "Inactive",
+ "Nevyplněno": "Not provided",
+ "Zobrazit údaje": "Show details",
+ "Načítám změny…": "Loading changes…",
+ "Těmto filtrům neodpovídá žádná změna.": "No changes match these filters.",
+ "Zatím tu nejsou žádné uložené změny. Zkus upravit příjem a znovu otevřít historii.": "No changes recorded yet. Try editing a receipt and reopening the history.",
+ "Historie změn ·": "Change history ·",
+ "Historie aktivit": "Activity history",
+ "Zavřít historii": "Close history",
+ "SKLADPILOT · HISTORIE": "SKLADPILOT · HISTORY",
+ "Uložené změny od verze 0.8 v pražském čase. Nejnovější jsou nahoře.": "Changes saved since version 0.8, in Prague time. Newest first.",
+ "Datum": "Date",
+ "Akce": "Action",
+ "Všechny akce": "All actions",
+ "Filtrovat": "Filter",
+ "Zrušit filtry": "Clear filters",
+ "Načíst starší změny": "Load older changes",
+ "Bez limitu": "No limit",
+ "dní": "days",
+ "Artikly": "Products",
+ "Katalog upravuje administrátor.": "An administrator manages the catalogue.",
+ "Výchozí artikly a limity jsou fiktivní. Před použitím ověř údaje výrobce.": "Sample products and limits are fictional. Check the manufacturer’s specifications before use.",
+ "Zobrazeno": "Showing",
+ "· Aktivní": "· Active",
+ "Upravit": "Edit",
+ "Žádný artikl neodpovídá filtru.": "No products match this filter.",
+ "Minimum při příjmu nesmí přesáhnout celkovou trvanlivost.": "The minimum on receipt cannot exceed the total shelf life.",
+ "Nula znamená, že stačí datum platné v den příjmu.": "Zero means the goods can expire on the day of receipt.",
+ "Tento požadavek může splnit jen dodávka v den výroby.": "Only goods received on their production date can meet this requirement.",
+ "Den příjmu se počítá jako den nula.": "The receipt date counts as day zero.",
+ "Úprava artiklu": "Edit product",
+ "Uloženo ·": "Saved ·",
+ ", při příjmu min.": ", minimum on receipt",
+ "Neaktivní artikl · původní příjem lze upravit.": "Inactive product · you can edit the original receipt.",
+ "Původní příjem · zachováno sjednané datum.": "Original receipt · agreed date retained.",
+ "Automatické minimum ·": "Automatic minimum ·",
+ "od příjmu": "from receipt",
+ "od": "from",
+ "příjmu (orientačně)": "receipt (estimate)",
+ "· do": "· by",
+ "U této šarže je nejzazší možné datum dřívější než požadované minimum.": "This batch expires before the minimum required date.",
+ "Doklad uvádí minimum": "The document gives a minimum of",
+ ". Ověř rozdíl oproti katalogu.": ". Check the difference against the catalogue.",
+ "Zkontroluj pořadí výroby a příjmu.": "Check the order of the production and receipt dates.",
+ "Nutnost kontroly · chybí datum nebo limit pro výpočet.": "Review required · missing date or shelf life limit.",
+ "K řešení · datum na zboží je dřívější než požadované minimum.": "Needs action · the expiry date falls before the required minimum.",
+ "Nutnost kontroly · datum na obalu přesahuje maximum artiklu.": "Review required · the expiry date exceeds the product limit.",
+ "Datum na obalu je v povoleném rozmezí.": "The expiry date is within the allowed range.",
+ "K výpočtu minima chybí datum příjmu.": "A receipt date is required to calculate the minimum.",
+ "Doplň datum z obalu nebo ulož příjem k ověření.": "Enter the expiry date or save the receipt for review.",
+ "Vyber aktivní artikl. Požadované minimum se doplní automaticky.": "Choose an active product. The required minimum will be calculated automatically.",
+ "Vyber artikl…": "Select a product…",
+ "(neaktivní)": "(inactive)",
+ "Katalog se nepodařilo obnovit. Zkontroluj připojení.": "Could not refresh the catalogue. Check your connection.",
+ "Na dokladu:": "On document:",
+ "bez názvu": "unnamed",
+ "· Ověř shodu s katalogem.": "· Check the catalogue match.",
+ "· Vyber odpovídající artikl ručně.": "· Select the matching product manually.",
+ "při příjmu min.": "minimum on receipt",
+ "původní požadavek": "original requirement",
+ "Dnes v katalogu:": "Currently in catalogue:",
+ "Neaktivní pro nové příjmy": "Inactive for new receipts",
+ "Příjem:": "Received:",
+ "· Výroba:": "· Produced:",
+ "od výroby": "from production",
+ "od příjmu (orientačně)": "from receipt (estimate)",
+ "Zavřít katalog": "Close catalogue",
+ "SKLADPILOT / KATALOG": "SKLADPILOT / CATALOGUE",
+ "Artikly a trvanlivost": "Products and shelf life",
+ "Celková trvanlivost se počítá od výroby. Minimum určuje, kolik dní musí zbývat při příjmu.": "Total shelf life starts on the production date. The minimum sets how many days must remain at receipt.",
+ "Hledat artikl": "Find a product",
+ "Hledat podle kódu nebo názvu": "Search by code or name",
+ "Stav artiklů": "Product status",
+ "Všechny stavy": "All statuses",
+ "+ Nový artikl": "+ New product",
+ "např. D-124": "e.g. D-124",
+ "Název artiklu": "Product name",
+ "Např. Limonáda 1 l": "e.g. Lemonade 1 L",
+ "Aktivní pro nové příjmy": "Active for new receipts",
+ "Kód je trvalý. Změny názvu a obou limitů platí pro nové příjmy. Deaktivací zachováš historii.": "The code is permanent. Changes to the name and limits apply to new receipts. Deactivating a product keeps its history.",
+ "Uložit artikl": "Save product",
+ "Kód": "Code",
+ "Celkem": "Total",
+ "Min. při příjmu": "Min. on receipt",
+ "Katalog": "Catalogue",
+ "Požadované minimum": "Required minimum",
+ "Ověřuji e-mail na dokladu…": "Checking the email on the delivery note…",
+ "Čtu text na dokladu…": "Reading text…",
+ "Načíst dodací list": "Read delivery note",
+ "Doplň chybějící údaje označené hvězdičkou.": "Fill in the missing fields marked with an asterisk.",
+ "Zkontroluj i počet poškozených kusů. Výchozí hodnota je nula.": "Check the number of damaged units. It defaults to zero.",
+ "E-mail ověř a případně doplň ručně.": "Check the email and enter it manually if needed.",
+ "Našlo se více položek. Ulož vždy jen jeden artikl.": "Several items found. Save one product at a time.",
+ "Porovnej návrh s originálem.": "Compare these details with the original.",
+ "Číslo příjmu navrhla aplikace. Ověř ho podle dokladu.": "The app suggested a receipt number. Verify it against the document.",
+ "Nahradit upravený návrh novými údaji?": "Replace your edited draft with new details?",
+ "Připravuji náhled…": "Preparing preview…",
+ "Vyber neprázdné PDF, JPG, PNG nebo WebP do 10 MB.": "Choose a non-empty PDF, JPG, PNG or WebP up to 10 MB.",
+ "Čtení trvá příliš dlouho. Zkus menší soubor nebo zadej příjem ručně.": "Reading is taking too long. Try a smaller file or enter the receipt manually.",
+ "Načítám český model…": "Loading the Czech language model…",
+ "Čteno přímo z textu PDF.": "Read directly from PDF text.",
+ "Text přečetl místní model OCR.": "Text extracted with local OCR.",
+ "Bez názvu": "Untitled",
+ "Text se nepodařilo rozpoznat. Zkus ostřejší fotku nebo doplň údaje ručně.": "Could not recognise text. Try a clearer photo or fill in the receipt manually.",
+ "Čtení textu se nezdařilo. Údaje můžeš opsat z náhledu nebo načíst jiný soubor.": "Could not read the text. Enter details from the preview or choose another file.",
+ "Nejdřív vyber PDF bez hesla.": "Select a PDF without password protection.",
+ "Doklad se nepodařilo otevřít. Zkus jiné PDF, JPG, PNG nebo WebP.": "Could not open this document. Try another PDF, JPG, PNG or WebP.",
+ "Vyber fotku nebo PDF do 10 MB. Text přečte český model přímo v prohlížeči. Soubor zůstane na tvém počítači.": "Choose a photo or PDF up to 10 MB. A Czech OCR model reads it in your browser. The file stays on this computer.",
+ "Vybrat soubor": "Choose file",
+ "Stránka PDF": "PDF page",
+ "Načíst stránku": "Read page",
+ "Vyzkoušet OCR z obrázku": "Try OCR on the image",
+ "Vyber jeden artikl": "Select one product",
+ "Náhled dodacího listu": "Delivery note preview",
+ "Rozpoznaný text": "Recognised text",
+ "Údaje jsem ověřil podle dokladu, objednávky a obalu.": "I checked the details against the delivery note, order and packaging.",
+ "Neplatný příjem.": "Invalid receipt.",
+ "Typ a číslo příjmu může změnit jen administrátor.": "Only an administrator can change the receipt type and number.",
+ "Datum příjmu může opravit vedoucí nebo administrátor.": "A manager or administrator can correct the receipt date.",
+ "Termín odvozu zadává vedoucí.": "A manager sets the pickup date.",
+ "Data se mezitím změnila v jiném okně.": "The data changed in another window.",
+ "Potvrzení patří vedoucímu nebo administrátorovi.": "A manager or administrator must confirm this.",
+ "Data se mezitím změnila. Obnov stránku a položky porovnej znovu.": "The data has changed. Reload the page and compare the items again.",
+ "Nepovolený původ požadavku.": "Request origin not allowed.",
+ "Potvrzené údaje se ukládají v tomto prohlížeči.": "Confirmed changes are saved in this browser.",
+ "Potvrzené údaje ukládá místní server do databáze.": "The local server saves confirmed changes to the database.",
+ "Místní rozpoznávání textu (OCR) · Kontrola podle pravidel · Zprávy ze šablon": "Local text recognition (OCR) · Rule-based checks · Message templates",
+ "Skutečné AI je další plánovaný krok.": "AI integration is planned.",
+ "Přihlas se prosím.": "Please sign in.",
+ "Historie je pouze pro čtení.": "History is read-only.",
+ "Změnilo se přihlášení. Obnov stránku.": "Your sign-in has changed. Reload the page.",
+ "Očekávám JSON.": "Expected JSON.",
+ "Příliš velká data.": "Data exceeds the size limit.",
+ "Očekávám objekt JSON.": "Expected a JSON object.",
+ "Platnost přihlášení skončila.": "Your session has expired.",
+ "Chybí verze nebo zdroj dat.": "Missing revision or data source.",
+ "Toto číslo příjmu již existuje.": "This receipt number already exists.",
+ "Příjem nenalezen.": "Receipt not found.",
+ "Chyba místní databáze.": "Local database error.",
+ "Tuto akci může provést jen administrátor.": "Only administrators can do this.",
+ "Heslo musí mít 12 až 128 znaků.": "Passwords must be 12 to 128 characters long.",
+ "Účty už byly vytvořeny.": "Accounts have already been created.",
+ "Každému účtu nastav jiné heslo.": "Set a different password for each account.",
+ "Zkontroluj přihlašovací údaje.": "Check your sign-in details.",
+ "Příliš mnoho pokusů. Počkej minutu.": "Too many attempts. Wait a minute.",
+ "Nesprávné jméno nebo heslo.": "Incorrect username or password.",
+ "Zkontroluj jméno, roli a stav.": "Check the username, role and status.",
+ "Vlastní účet a hlavní administrátor jsou chráněni.": "Your own account and the main administrator account are protected.",
+ "Toto jméno již existuje.": "This username already exists.",
+ "Účet nenalezen.": "Account not found.",
+ "Současné heslo nesouhlasí.": "Incorrect current password.",
+ "Kód musí mít 1 až 32 znaků A–Z, 0–9, tečku, pomlčku nebo podtržítko.": "Use 1 to 32 characters from A–Z, 0–9, dots, hyphens or underscores.",
+ "Zadej název do 120 znaků.": "Enter a name up to 120 characters.",
+ "Trvanlivost musí být celé číslo od 1 do 36 500 dní.": "Shelf life must be a whole number between 1 and 36,500 days.",
+ "Minimum při příjmu musí být celé číslo od nuly do celkové trvanlivosti.": "The minimum on receipt must be a whole number from zero to the total shelf life.",
+ "Chybí stav artiklu.": "Missing product status.",
+ "Tento kód už je v katalogu.": "This code already exists in the catalogue.",
+ "Kód uloženého artiklu je trvalý.": "A saved product code cannot be changed.",
+ "Artikl se mezitím změnil. Znovu otevři jeho úpravu.": "This product has changed. Reopen the editor.",
+ "Vyber artikl z katalogu. Neznámý nebo nejednoznačný artikl „": "Choose a product from the catalogue. Unknown or ambiguous product “",
+ "Kód neodpovídá artiklu v tomto katalogu. Ověř výběr.": "This code does not match the catalogue. Check your selection.",
+ "je neaktivní. Vyber jiný artikl nebo kontaktuj administrátora.": "is inactive. Choose another product or contact an administrator.",
+ "Artikl se mezitím změnil. Zkontroluj aktuální údaje a potvrď příjem znovu.": "This product has changed. Check the latest details and confirm the receipt again.",
+ "Datum příjmu musí být platné a nesmí být v budoucnosti.": "Enter a valid receipt date that is not in the future.",
+ "Při změně artiklu doplň datum příjmu.": "Enter the receipt date when changing the product.",
+ "Datum výroby nesmí být později než příjem.": "The production date cannot be later than the receipt date.",
+ "Řádky": "Rows",
+ "K ověření": "Needs review",
+ "Vyber dva řádky se stejným nálezem duplicity.": "Select two rows with the same duplicate warning.",
+ "Stav porovnání se změnil. Obnov stránku.": "The comparison changed. Reload the page.",
+ "Neplatný řádek pro smazání nebo vrácení.": "Invalid row for removal or recovery.",
+ "Ostatní řádky se změnily. Obnov přehled a zkus to znovu.": "Other rows have changed. Refresh the list and try again.",
+ "Přehled se změnil. Obnov stránku a otevři historii znovu.": "The list changed. Reload the page and reopen the history.",
+ "Neplatný záznam.": "Invalid record.",
+ "Záznam neexistuje.": "Record not found.",
+ "Přehled všech změn je dostupný vedoucímu a administrátorovi.": "Only managers and administrators can view all changes.",
+ "Neplatný den.": "Invalid day.",
+ "Neplatné číslo události.": "Invalid event ID.",
+ "O projektu": "About the project",
+ "?   O projektu": "?   About the project",
+ "Demo 0.13.4 · fiktivní data": "Demo 0.13.4 · sample data",
+ "Ukázka používá fiktivní data. Nezadávej skutečné osobní údaje.": "This demo uses sample data. Do not enter real personal details.",
+ "Artikl z katalogu *": "Product from catalogue *",
+ "Datum výroby (volitelné)": "Production date (optional)",
+ "ks": "units",
+ "den": "day",
+ "1 den": "1 day",
+ "dny": "days",
+ "celkem": "total",
+ "a": "and",
+ "neuvedeno": "not provided",
+ "dodavateli": "to the supplier",
+ "Uložit a znovu zkontrolovat": "Save and recheck",
+ "Řádek": "Row",
+ " · řádek": " · row",
+ "Vyber záznam ze seznamu nebo přidej nový příjem.": "Select a record from the list or add a new receipt.",
+ "← Zpět na seznam": "← Back to list",
+ "← Zpět k příkladům": "← Back to examples",
+ "← Zpět do náhledu CSV": "← Back to CSV preview",
+ "Požadované minimum:": "Required minimum:",
+ "Datum na dodaném zboží:": "Expiry date on goods:",
+ "Řešení příjmu:": "Receipt status:",
+ "Datum odvozu:": "Pickup date:",
+ "Poznámka:": "Note:",
+ "Stav nastav podle skutečnosti. Odvoz uzavře nesoulad trvanlivosti a poškození. Původní nález zůstane v historii.": "Choose the actual status. Pickup resolves shelf life and damage issues. The original findings remain in the history.",
+ "priorita": "priority",
+ "Výsledek kontroly": "Review results",
+ "Vyřešeno — zboží bylo podle zadaného stavu odvezeno.": "Resolved — these goods have been marked as picked up.",
+ "Příjem čeká na dokončení odvozu.": "These goods are awaiting pickup.",
+ "Zadané údaje prošly dostupnými kontrolami. Nejde o potvrzení skutečného stavu zásilky.": "The details passed the available checks. Please verify the shipment itself.",
+ "Historie vyřešených nálezů": "Resolved issues",
+ "Vyřešeno odvozem zboží.": "Resolved by pickup.",
+ "Požadováno": "Required",
+ ", dodáno": ", received",
+ "Porovnat a ponechat obě položky": "Compare and keep both items",
+ "Ověřeno · řádky": "Verified · rows",
+ "Obě položky patří na doklad.": "Both items belong on this document.",
+ "Vrátit ke kontrole": "Reopen for review",
+ "Návrh zprávy": "Draft message",
+ "Text zprávy k úpravě": "Editable message",
+ "Text jsem zkontroloval": "I’ve checked the text",
+ "Obnovit šablonu": "Restore template",
+ "Kopírovat návrh zprávy": "Copy draft message",
+ "Údaj": "Field",
+ "Porovnat položky · řádek": "Compare items · row",
+ "Žádné objednávky k řešení.": "No orders need action.",
+ "Artikly lze deaktivovat, nikoliv mazat.": "Products can only be deactivated.",
+ "Jazyk": "Language",
+ "· řádek": "· row",
+ "MÍSTNÍ SKLAD · VERZE 0.13.4": "LOCAL WAREHOUSE · VERSION 0.13.4",
+ "SkladPilot · Interaktivní ukázka": "SkladPilot · Interactive demo",
+ "Administrátor zadává v katalogu celkovou trvanlivost a požadovaný počet zbývajících dní. Minimum se počítá od příjmu, maximum od výroby nebo orientačně od příjmu. Ověř datum na obalu. Obě hranice včetně jsou v pořádku. Změny v katalogu platí pro nové příjmy.": "An administrator sets total shelf life and minimum days remaining. The minimum starts at receipt. The maximum uses the production date or an estimate from receipt. Check the date on the packaging. Both limits are inclusive. Catalogue changes apply to new receipts.",
+ "Vyber fotku nebo stránku PDF. Český model Tesseract přečte text v prohlížeči a pravidla navrhnou údaje pro jeden artikl. Zkontroluj množství a porovnej sjednané minimum s datem přímo na obalu. Ukládají se jen potvrzené údaje.": "Select a photo or PDF page. The Czech Tesseract model reads it in your browser and suggests one product at a time. Check the quantity and compare the required minimum with the date on the packaging. Only confirmed details are saved.",
+ "Potvrzené údaje ukládá místní server do databáze. Rozepsané zprávy zůstávají u položek do obnovení stránky. Záloha JSON obsahuje potvrzená data.": "The local server saves confirmed changes to the database. Each draft stays with its item until you reload the page. JSON backups include confirmed data.",
+ "Zprávy vznikají ze šablon. Před použitím je zkontroluj. Aplikace nic sama neodesílá a nepřipojuje se ke skladu ani e-mailu.": "Check each template before using it. The app does not send messages or connect to a warehouse or email account.",
+ "Prototyp 0.5.11": "Prototype 0.5.11",
+ "Číslo příjmu *": "Receipt number *",
+ "Dodavatel *": "Supplier *",
+ "Artikl *": "Product *",
+ "Celkem kusů *": "Total units *",
+ "Poškozené kusy *": "Damaged units *",
+ "Minimální datum trvanlivosti *": "Minimum expiry date *",
+ "Datum na dodaném zboží *": "Expiry date on goods *"
+});
+const languageKey = 'skladpilot.language';
+let language = 'cs';
+const listeners = new Set();
+let mounted = false;
+const english = () => language === 'en';
+const locale = () => english() ? 'en-GB' : 'cs-CZ';
+function t(source) {
+ if (!english() || typeof source !== 'string') return source;
+ const key = source.trim();
+ if (!Object.hasOwn(translations,key)) return source;
+ return source.replace(key, () => translations[key]);
+}
+function onLanguage(fn) { listeners.add(fn); }
+function setLanguage(next) {
+ if (next !== 'en' && next !== 'cs') return;
+ if (next === language) return;
+ language = next;
+ for (const refresh of listeners) refresh();
+}
+
+// Bind only authored text in the empty shell or a newly created form, before filling it.
+// Keep the original text so repeated switches never translate a translation.
+function bindLabels(root) {
+ const updates=[];
+ function visit(el) {
+  if (!el || !el.childNodes || ['SCRIPT','STYLE','TEXTAREA','CODE','PRE'].includes(el.tagName)) return;
+  for (const attr of ['aria-label','placeholder','title','label']) {
+   const value=el.getAttribute?.(attr);
+   if(value && Object.hasOwn(translations,value.trim()))updates.push(()=>el.setAttribute(attr,t(value)));
+  }
+  for(const node of el.childNodes){
+   if(node.nodeType===1)visit(node);
+   if(node.nodeType!==3)continue;
+   const source=node.nodeValue;
+   if(Object.hasOwn(translations,source.trim()))updates.push(()=>{node.nodeValue=t(source);});
+  }
+ }
+ visit(root);
+ const refresh=()=>updates.forEach(fn=>fn());
+ refresh();
+ return refresh;
+}
+function mountLanguage(){
+ if(mounted || typeof document==='undefined' || !document.documentElement)return;
+ const picker=document.getElementById('language-switch');
+ if(!picker)return;
+ mounted=true;
+ const demo=!!document.getElementById('portfolio-demo');
+ // The demo keeps preferences in the URL only. It never uses the browser's data store.
+ try{
+  const chosen=demo?new URL(location.href).searchParams.get('lang'):window.localStorage.getItem(languageKey);
+  setLanguage(chosen);
+ }catch{}
+ const buttons=picker.querySelectorAll('button');
+ const title=document.title;
+ const update=()=>{
+  document.documentElement.lang=language;
+  document.title=english()?title.replace('Interaktivní ukázka','Interactive demo').replace('kontrola objednávek','order checks').replace('Přihlášení','Sign in'):title;
+  for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.lang===language));
+ };
+ update();
+ onLanguage(update);
+ onLanguage(bindLabels(document.body));
+ for(const button of buttons)button.onclick=()=>{
+  const next=button.dataset.lang;
+  if(next===language)return;
+  setLanguage(next);
+  try{
+   if(demo){
+    const url=new URL(location.href);
+    url.searchParams.set('lang',language);
+    history.replaceState(history.state,'',url);
+   }else window.localStorage.setItem(languageKey,language);
+  }catch{ /* A private browser or a local file may disallow storage or URL changes. */ }
+ };
+}
+
+// Server responses are Czech, including multi-line validation errors such as "field: action".
+function translatedError(message){
+ if (!english() || typeof message!=='string')return message;
+ return message.split('\n').map(line=>{
+  if(Object.hasOwn(translations,line))return t(line);
+  if(/^Artikl [A-Z0-9._-]+ je neaktivní\./.test(line))return 'Product '+line.split(' ')[1]+' is inactive. Choose another product or contact an administrator.';
+  if(line.startsWith('Vyber artikl z katalogu. Neznámý nebo nejednoznačný artikl „'))return 'Choose a product from the catalogue. Unknown or ambiguous product “'+line.slice(line.indexOf('„')+1,-2)+'”.';
+  const sep=line.indexOf(': ');
+  if(sep>0)return t(line.slice(0,sep))+': '+t(line.slice(sep+2));
+  return line;
+ }).join('\n');
+}
+let storageText;
+function showStorage(getText){
+ storageText=getText;
+ document.getElementById('storage-status').textContent=getText();
+}
+onLanguage(()=>{if(storageText)showStorage(storageText);});
 const requiredColumns=['id','customer','email','address','quantity','damaged','status','promised_date'];
 const baseColumns=[...requiredColumns,'kind','article','required_expiry','actual_expiry','handling','pickup_date','handling_note'];
 const columns=[...baseColumns,'article_id','article_code','received_on','produced_on','shelf_life_days','min_remaining_days'];
 const handlingLabels={'':'Nezaznamenáno',held:'Odloženo stranou',arranged:'Odvoz domluven',collected:'Odvezeno'};
 // Check the saved state of this receipt, never an intermediate choice in the form.
 function stockHandlingError(previous,next){
- if(previous==='collected')return next==='collected'?'':'Příjem může znovu otevřít jen vedoucí.';
- if(previous==='arranged')return ['arranged','collected'].includes(next)?'':'Domluvený odvoz může zrušit jen vedoucí.';
- if(next==='arranged')return 'Odvoz domlouvá vedoucí.';
- if(next==='collected')return 'Nejdřív musí vedoucí u tohoto příjmu uložit „Odvoz domluven“.';
+ if(previous==='collected')return next==='collected'?'':t('Příjem může znovu otevřít jen vedoucí.');
+ if(previous==='arranged')return ['arranged','collected'].includes(next)?'':t('Domluvený odvoz může zrušit jen vedoucí.');
+ if(next==='arranged')return t('Odvoz domlouvá vedoucí.');
+ if(next==='collected')return t('Nejdřív musí vedoucí u tohoto příjmu uložit „Odvoz domluven“.');
  return '';
 }
 const storageKey='skladpilot.workspace.v1';
 function decodeWorkspace(raw,local=false){
  const data=JSON.parse(raw);
- if(!data||data.version!==1||!Array.isArray(data.rows)||data.rows.length>5000||typeof data.source!=='string'||typeof data.savedAt!=='string'||!Number.isFinite(Date.parse(data.savedAt)))throw Error('Neplatný formát uložených dat.');
+ if(!data||data.version!==1||!Array.isArray(data.rows)||data.rows.length>5000||typeof data.source!=='string'||typeof data.savedAt!=='string'||!Number.isFinite(Date.parse(data.savedAt)))throw Error(t('Neplatný formát uložených dat.'));
  const rows=data.rows.map(row=>{
-  if(!row||typeof row!=='object'||Array.isArray(row)||requiredColumns.some(k=>typeof row[k]!=='string')||columns.some(k=>row[k]!==undefined&&typeof row[k]!=='string'))throw Error('Neplatný uložený záznam.');
+  if(!row||typeof row!=='object'||Array.isArray(row)||requiredColumns.some(k=>typeof row[k]!=='string')||columns.some(k=>row[k]!==undefined&&typeof row[k]!=='string'))throw Error(t('Neplatný uložený záznam.'));
   return Object.fromEntries(columns.map(k=>[k,row[k]??'']));
  });
  const state={version:1,rows,source:data.source,savedAt:data.savedAt};
@@ -389,10 +1182,11 @@ function loadWorkspace(getStorage){
 function saveWorkspace(getStorage,rows,source,reviews=[]){
  try{const data=decodeWorkspace(JSON.stringify({version:1,rows,source,savedAt:new Date().toISOString()}));data.reviews=reviews;getStorage().setItem(storageKey,JSON.stringify(data));return {ok:true,data};}catch{return {ok:false};}
 }
-const dateLabel=v=>validDate(v)?v.split('-').reverse().map(Number).join('. '):'neuvedeno';
+const englishDate=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const dateLabel=v=>!validDate(v)?t('neuvedeno'):english()?englishDate.format(new Date(v+'T00:00:00Z')):v.split('-').reverse().map(Number).join('. ');
 const isWaiting=o=>o.kind==='receipt'&&['held','arranged'].includes(o.handling);
 const needsReview=o=>o.issues?.some(i=>['shelf_limit','shelf_unknown','expiry_invalid'].includes(i.code));
-const resultLabel=o=>o.severity==='resolved'?'Vyřešeno':o.severity==='attention'?(needsReview(o)&&!o.issues.some(i=>i.code==='short_expiry')?'Nutnost kontroly':'K řešení'):'Bez nalezené chyby';
+const resultLabel=o=>o.severity==='resolved'?t('Vyřešeno'):o.severity==='attention'?(needsReview(o)&&!o.issues.some(i=>i.code==='short_expiry')?t('Nutnost kontroly'):t('K řešení')):t('Bez nalezené chyby');
 // Priority is calculated from active findings only. Never persist it in an imported row.
 const priorityLabels=['','Kritická','Vysoká','Střední','Nízká'];
 const priorityByCode={
@@ -433,7 +1227,7 @@ function newReceipt(rows,day=today()){
  return {...Object.fromEntries(columns.map(k=>[k,''])),id:prefix+String(sequence).padStart(3,'0'),kind:'receipt',quantity:'1',damaged:'0'};
 }
 function addReceipt(rows,values){
- if(rows.length>=5000)throw Error('Maximum je 5 000 záznamů.');
+ if(rows.length>=5000)throw Error(t('Maximum je 5 000 záznamů.'));
  const row={...Object.fromEntries(columns.map(k=>[k,String(values[k]??'').trim()])),kind:'receipt',status:'',promised_date:''};
  const result=analyze([...rows,row]).at(-1);
  const blocking=new Set(['id','duplicate','customer','article','quantity','damaged_invalid','expiry_invalid','handling','pickup_date','invalid_start']);
@@ -460,6 +1254,9 @@ const aliases={
  received_on:['Datum příjmu'],produced_on:['Datum výroby'],shelf_life_days:['Celková trvanlivost (dny)'],min_remaining_days:['Minimum při příjmu (dny)']
 };
 const csvFold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[\s._–—()/-]+/g,'');
+// Both header sets are accepted independently of the current UI language.
+const englishColumns={id:'Order number',customer:'Customer',email:'Contact email',address:'Shipping address',quantity:'Quantity',damaged:'Damaged units',status:'Order status',promised_date:'Ship by',kind:'Record type',article:'Product',article_code:'Product code',article_id:'Product ID',required_expiry:'Minimum expiry date',actual_expiry:'Expiry date on goods',handling:'Resolution status',pickup_date:'Pickup date',handling_note:'Internal note',received_on:'Receipt date',produced_on:'Production date',shelf_life_days:'Total shelf life (days)',min_remaining_days:'Minimum on receipt (days)'};
+for(const [key,label] of Object.entries(englishColumns))aliases[key].push(label);
 const csvKeys=new Map(columns.flatMap(k=>[k,...aliases[k]].map(name=>[csvFold(name),k])));
 const csvLabels=Object.fromEntries(columns.map(k=>[k,aliases[k][0]]));
 function readCSV(input){
@@ -468,22 +1265,22 @@ function readCSV(input){
  const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
  let rows=[],row=[],value='',quoted=false,closed=false;
  for(let i=0;i<text.length;i++){
-  if(rows.length>5001)throw Error('Maximum je 5 000 záznamů.');
-  if(row.length>=256)throw Error('Maximum je 256 sloupců.');
+  if(rows.length>5001)throw Error(t('Maximum je 5 000 záznamů.'));
+  if(row.length>=256)throw Error(t('Maximum je 256 sloupců.'));
   const c=text[i];
   if(quoted){if(c==='"'){if(text[i+1]==='"'){value+='"';i++;}else{quoted=false;closed=true;}}else value+=c;continue;}
-  if(c==='"'){if(value||closed)throw Error('Neočekávaná uvozovka v CSV.');quoted=true;}
+  if(c==='"'){if(value||closed)throw Error(t('Neočekávaná uvozovka v CSV.'));quoted=true;}
   else if(c===delimiter){row.push(value.trim());value='';closed=false;}
   else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(value.trim());if(row.some(Boolean))rows.push(row);row=[];value='';closed=false;}
-  else{if(closed&&!/\s/.test(c))throw Error('Za uzavírací uvozovkou musí být oddělovač.');if(!closed)value+=c;}
+  else{if(closed&&!/\s/.test(c))throw Error(t('Za uzavírací uvozovkou musí být oddělovač.'));if(!closed)value+=c;}
  }
- if(quoted)throw Error('V souboru chybí uzavírací uvozovka.');
+ if(quoted)throw Error(t('V souboru chybí uzavírací uvozovka.'));
  row.push(value.trim());if(row.some(Boolean))rows.push(row);
- if(rows.length<2)throw Error('CSV musí obsahovat hlavičku a alespoň jednu objednávku.');
+ if(rows.length<2)throw Error(t('CSV musí obsahovat hlavičku a alespoň jednu objednávku.'));
  const header=rows.shift();
- if(header.length>256)throw Error('Maximum je 256 sloupců.');
- if(rows.length>5000)throw Error('Maximum je 5 000 záznamů.');
- rows.forEach((r,i)=>{if(r.length!==header.length)throw Error(`Řádek ${i+2} má jiný počet sloupců než hlavička.`);});
+ if(header.length>256)throw Error(t('Maximum je 256 sloupců.'));
+ if(rows.length>5000)throw Error(t('Maximum je 5 000 záznamů.'));
+ rows.forEach((r,i)=>{if(r.length!==header.length)throw Error(english()?`Row ${i+2} has a different number of columns from the header.`:`Řádek ${i+2} má jiný počet sloupců než hlavička.`);});
  return {header,rows,mapping:header.map(h=>csvKeys.get(csvFold(h))||'')};
 }
 const csvValues={
@@ -491,6 +1288,7 @@ const csvValues={
  kind:new Map([['prijem','receipt'],['prijemka','receipt'],['receipt','receipt'],['objednavka','order'],['order','order']]),
  handling:new Map(Object.entries(handlingLabels).map(([v,label])=>[csvFold(label),v]))
 };
+for(const [key,label] of Object.entries({held:'Set aside',arranged:'Pickup arranged',collected:'Picked up','':'Not recorded'}))csvValues.handling.set(csvFold(label),key);
 const csvDates=new Set(['promised_date','required_expiry','actual_expiry','received_on','produced_on','pickup_date']);
 function normalizeCell(key,value){
  if(csvValues[key])return csvValues[key].get(csvFold(value))??value;
@@ -502,10 +1300,10 @@ function normalizeCell(key,value){
 }
 function mapCSV(table,mapping=table.mapping,required=requiredColumns){
  const assigned=mapping.filter(Boolean);
- if(mapping.length!==table.header.length||assigned.some(k=>!columns.includes(k)))throw Error('Zkontroluj přiřazení sloupců.');
- if(new Set(assigned).size!==assigned.length)throw Error('Hlavička obsahuje opakovaný název sloupce. Každé pole přiřaď jen jednou.');
+ if(mapping.length!==table.header.length||assigned.some(k=>!columns.includes(k)))throw Error(t('Zkontroluj přiřazení sloupců.'));
+ if(new Set(assigned).size!==assigned.length)throw Error(t('Hlavička obsahuje opakovaný název sloupce. Každé pole přiřaď jen jednou.'));
  const missing=required.filter(k=>!assigned.includes(k));
- if(missing.length)throw Error('Chybí sloupce: '+missing.map(k=>csvLabels[k]).join(', ')+'.');
+ if(missing.length)throw Error(t('Chybí sloupce: ')+missing.map(k=>t(csvLabels[k])).join(', ')+'.');
  const indexes=columns.map(k=>mapping.indexOf(k));
  return table.rows.map(cells=>{
   const row=Object.fromEntries(columns.map((key,i)=>[key,normalizeCell(key,cells[indexes[i]]??'')]));
@@ -520,7 +1318,7 @@ function mapCSV(table,mapping=table.mapping,required=requiredColumns){
 }
 function parseCSV(input){
  const table=readCSV(input);
- if(new Set(table.header.map(h=>h.toLowerCase())).size!==table.header.length)throw Error('Hlavička obsahuje opakovaný název sloupce.');
+ if(new Set(table.header.map(h=>h.toLowerCase())).size!==table.header.length)throw Error(t('Hlavička obsahuje opakovaný název sloupce.'));
  return mapCSV(table);
 }
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
@@ -592,44 +1390,44 @@ function analyze(orders,day=today(),reviews=[]){
  return orders.map((o,index)=>{
   const duplicateGroup=groups.get(index),reviewedWith=[...(approved.get(index)||[])];
   const issues=[];const add=(code,label,action)=>issues.push({code,label,action});
-  if(!o.id)add('id','Chybí číslo objednávky','Doplň číslo podle původního dokladu.');
-  else if(duplicateGroup&&reviewedWith.length<duplicateGroup.length-1)add('duplicate','Duplicitní číslo k ověření','Ověř podle dokladu, jestli sem patří oba řádky.');
-  if(!o.customer)add('customer','Chybí zákazník','Doplň název zákazníka.');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email))add('email','Neplatný nebo chybějící e-mail','Ověř kontaktní e-mail; zprávu zatím neodesílej.');
-  if(!o.address)add('address','Chybí adresa','Vyžádej si úplnou doručovací adresu.');
-  if(!integer(o.quantity)||Number(o.quantity)<1)add('quantity','Neplatný počet kusů','Počet musí být celé číslo větší než nula.');
-  if(!integer(o.damaged)||Number(o.damaged)>Number(o.quantity))add('damaged_invalid','Neplatný počet poškozených kusů','Zadej celé číslo od nuly do celkového počtu kusů.');
+  if(!o.id)add('id',t('Chybí číslo objednávky'),t('Doplň číslo podle původního dokladu.'));
+  else if(duplicateGroup&&reviewedWith.length<duplicateGroup.length-1)add('duplicate',t('Duplicitní číslo k ověření'),t('Ověř podle dokladu, jestli sem patří oba řádky.'));
+  if(!o.customer)add('customer',t('Chybí zákazník'),t('Doplň název zákazníka.'));
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email))add('email',t('Neplatný nebo chybějící e-mail'),t('Ověř kontaktní e-mail; zprávu zatím neodesílej.'));
+  if(!o.address)add('address',t('Chybí adresa'),t('Vyžádej si úplnou doručovací adresu.'));
+  if(!integer(o.quantity)||Number(o.quantity)<1)add('quantity',t('Neplatný počet kusů'),t('Počet musí být celé číslo větší než nula.'));
+  if(!integer(o.damaged)||Number(o.damaged)>Number(o.quantity))add('damaged_invalid',t('Neplatný počet poškozených kusů'),t('Zadej celé číslo od nuly do celkového počtu kusů.'));
   else if(Number(o.damaged)>0){
    const intact=Number(o.quantity)-Number(o.damaged);
-   const step=o.kind==='receipt'?'Odlož poškozené kusy stranou a domluv postup s dodavatelem.':
-    !integer(o.quantity)?'Ověř celkový počet kusů.':intact===0?'Ověř dostupnost náhradního zboží a nový termín.':
-    `Ověř s vedoucím, zda můžeš zákazníkovi nabídnout částečnou zásilku (${intact} ks).`;
-   add('damage','Poškozené zboží','Zdokumentuj poškození. '+step);
+   const step=o.kind==='receipt'?t('Odlož poškozené kusy stranou a domluv postup s dodavatelem.'):
+    !integer(o.quantity)?t('Ověř celkový počet kusů.'):intact===0?t('Ověř dostupnost náhradního zboží a nový termín.'):
+    english()?`Ask your manager whether you can offer a partial shipment (${intact} units).`:`Ověř s vedoucím, zda můžeš zákazníkovi nabídnout částečnou zásilku (${intact} ks).`;
+   add('damage',t('Poškozené zboží'),t('Zdokumentuj poškození. ')+step);
   }
-  if(o.kind&&!['order','receipt'].includes(o.kind))add('kind','Neznámý typ záznamu','Vyber objednávku nebo příjem.');
+  if(o.kind&&!['order','receipt'].includes(o.kind))add('kind',t('Neznámý typ záznamu'),t('Vyber objednávku nebo příjem.'));
   if(o.kind!=='receipt'){
-  if(!['pending','ready','shipped'].includes(o.status))add('status','Neznámý stav','Vyber čeká, připraveno nebo odesláno.');
-  if(!validDate(o.promised_date))add('date','Chybí nebo je neplatný termín','Doplň dohodnutý termín ve formátu RRRR-MM-DD.');
-  else if(o.status!=='shipped'&&o.promised_date<day)add('late','Po termínu odeslání','Ověř aktuální termín; zákazníkovi neslibuj neověřené datum.');
+  if(!['pending','ready','shipped'].includes(o.status))add('status',t('Neznámý stav'),t('Vyber čeká, připraveno nebo odesláno.'));
+  if(!validDate(o.promised_date))add('date',t('Chybí nebo je neplatný termín'),t('Doplň dohodnutý termín ve formátu RRRR-MM-DD.'));
+  else if(o.status!=='shipped'&&o.promised_date<day)add('late',t('Po termínu odeslání'),t('Ověř aktuální termín; zákazníkovi neslibuj neověřené datum.'));
   }
   if(o.kind==='receipt'||o.required_expiry||o.actual_expiry){
-   if(!o.article)add('article','Chybí artikl','Doplň název přijatého zboží.');
-   if(!validDate(o.required_expiry)||!validDate(o.actual_expiry))add('expiry_invalid','Nutnost kontroly',o.article_id?
-    (!validDate(o.required_expiry)?'Zkontroluj s vedoucím datum příjmu pro výpočet minima. ':'')+(!validDate(o.actual_expiry)?'Doplň skutečné datum z obalu.':''):
-    'Doplň požadované minimum i skutečné datum z obalu.');
-   else if(o.actual_expiry<o.required_expiry)add('short_expiry','Kratší trvanlivost než požadovaná',`Požadováno alespoň ${dateLabel(o.required_expiry)}, dodáno ${dateLabel(o.actual_expiry)}. Ověř obal a doklad a dohodni další postup s dodavatelem.`);
+   if(!o.article)add('article',t('Chybí artikl'),t('Doplň název přijatého zboží.'));
+   if(!validDate(o.required_expiry)||!validDate(o.actual_expiry))add('expiry_invalid',t('Nutnost kontroly'),o.article_id?
+    (!validDate(o.required_expiry)?t('Zkontroluj s vedoucím datum příjmu pro výpočet minima. '):'')+(!validDate(o.actual_expiry)?t('Doplň skutečné datum z obalu.'):''):
+    t('Doplň požadované minimum i skutečné datum z obalu.'));
+   else if(o.actual_expiry<o.required_expiry)add('short_expiry',t('Kratší trvanlivost než požadovaná'),english()?`Required ${dateLabel(o.required_expiry)} or later, received ${dateLabel(o.actual_expiry)}. Check the packaging and delivery note, then agree on the next step with the supplier.`:`Požadováno alespoň ${dateLabel(o.required_expiry)}, dodáno ${dateLabel(o.actual_expiry)}. Ověř obal a doklad a dohodni další postup s dodavatelem.`);
   }
   if(o.kind==='receipt'){
    if(o.article_id){
     const check=shelfCheck(o);
-    if(check.invalid)add('invalid_start','Neplatné datum výroby nebo příjmu','Výroba nesmí být později než příjem.');
-    else if(check.exceeded)add('shelf_limit','Nutnost kontroly',('Datum na obalu přesahuje limit '+o.shelf_life_days+' dní od '+(o.produced_on?'výroby':'příjmu')+'. Nejzazší datum je '+dateLabel(check.maximum)+'. Ověř obal a doklad.'));
-    else if(!check.maximum&&!check.missing&&!check.short)add('shelf_unknown','Nutnost kontroly','Pro výpočet maxima chybí datum příjmu nebo limit artiklu.');
+    if(check.invalid)add('invalid_start',t('Neplatné datum výroby nebo příjmu'),t('Výroba nesmí být později než příjem.'));
+    else if(check.exceeded)add('shelf_limit',t('Nutnost kontroly'),(t('Datum na obalu přesahuje limit ')+o.shelf_life_days+t(' dní od ')+(o.produced_on?t('výroby'):t('příjmu'))+t('. Nejzazší datum je ')+dateLabel(check.maximum)+t('. Ověř obal a doklad.')));
+    else if(!check.maximum&&!check.missing&&!check.short)add('shelf_unknown',t('Nutnost kontroly'),t('Pro výpočet maxima chybí datum příjmu nebo limit artiklu.'));
    }
-   if(!Object.hasOwn(handlingLabels,o.handling||''))add('handling','Neznámý stav řešení','Vyber stav řešení příjmu.');
-   if(o.pickup_date&&!validDate(o.pickup_date))add('pickup_date','Neplatné datum odvozu','Oprav datum odvozu.');
-   else if(isWaiting(o)&&o.pickup_date&&o.pickup_date<day)add('pickup_late','Po termínu odvozu','Ověř s dodavatelem, zda byl odvoz proveden. Pokud ano, nastav Odvezeno; jinak dohodni další termín.');
-   if(o.handling==='collected'&&validDate(o.pickup_date)&&o.pickup_date>day)add('pickup_future','Datum provedeného odvozu je v budoucnosti','Oprav datum skutečného odvozu nebo nastav Odvoz domluven.');
+   if(!Object.hasOwn(handlingLabels,o.handling||''))add('handling',t('Neznámý stav řešení'),t('Vyber stav řešení příjmu.'));
+   if(o.pickup_date&&!validDate(o.pickup_date))add('pickup_date',t('Neplatné datum odvozu'),t('Oprav datum odvozu.'));
+   else if(isWaiting(o)&&o.pickup_date&&o.pickup_date<day)add('pickup_late',t('Po termínu odvozu'),t('Ověř s dodavatelem, zda byl odvoz proveden. Pokud ano, nastav Odvezeno; jinak dohodni další termín.'));
+   if(o.handling==='collected'&&validDate(o.pickup_date)&&o.pickup_date>day)add('pickup_future',t('Datum provedeného odvozu je v budoucnosti'),t('Oprav datum skutečného odvozu nebo nastav Odvoz domluven.'));
   }
   const collected=o.kind==='receipt'&&o.handling==='collected';
   const history=collected?issues.filter(i=>['short_expiry','damage','shelf_limit'].includes(i.code)):[];
@@ -637,12 +1435,44 @@ function analyze(orders,day=today(),reviews=[]){
   const waiting=isWaiting(o);
   const priority=Math.min(activeIssues.length?issueRank(activeIssues[0]):5,waiting?3:5);
   const nextStep=waiting&&(!activeIssues.length||issueRank(activeIssues[0])>3)?
-   (o.handling==='held'?'Domluv s dodavatelem odvoz.':'Po předání zboží potvrď odvoz.'):activeIssues[0]?.action||'';
+   (o.handling==='held'?t('Domluv s dodavatelem odvoz.'):t('Po předání zboží potvrď odvoz.')):activeIssues[0]?.action||'';
   return {...o,index,duplicateGroup,reviewedWith,issues:activeIssues,history,priority:priority===5?null:priority,nextStep,
    severity:activeIssues.length||waiting?'attention':collected?'resolved':'ok'};
  });
 }
+function englishDraft(o){
+ const id=o.id||'(ID to confirm)';
+ const codes=new Set(o.issues.map(i=>i.code));
+ const parts=['Hello,'];
+ if(o.kind==='receipt'){
+  const product=o.article||'(product to confirm)';
+  const short=codes.has('short_expiry')||o.history?.some(i=>i.code==='short_expiry');
+  const pickup=validDate(o.pickup_date)?' on '+dateLabel(o.pickup_date):'';
+  const handling={
+   held:'We have set the goods aside. Please arrange collection and confirm the pickup date.',
+   arranged:'Our records show that pickup has been arranged'+pickup+'. The goods are awaiting collection.',
+   collected:'Our records show that the goods were collected'+pickup+'.'
+  }[o.handling];
+  parts.push(short
+   ? `For receipt ${id} (${product}), we required an expiry date of ${dateLabel(o.required_expiry)} or later. The goods we received are dated ${dateLabel(o.actual_expiry)}.`
+   : `We are checking the details of receipt ${id} (${product}).`);
+  if(Number(o.damaged)>0)parts.push(`We recorded damage to ${o.damaged} of ${o.quantity} units.`);
+  if(handling)parts.push(handling);
+  else if(short)parts.push('Please check the delivery and let us know how to proceed.');
+  parts.push('Kind regards,\nThe warehouse team');
+ }else{
+  if(!codes.size)parts.push(`Thank you for your order. We have registered order ${id} in our system.`);
+  if(codes.has('damage'))parts.push(`We found damage to ${o.damaged} of ${o.quantity} units in order ${id}${o.article?' ('+o.article+')':''}. We apologise for the inconvenience and are checking the next steps.`);
+  if(codes.has('late'))parts.push('The agreed shipping date has passed. We are checking when we can ship your order and will confirm the new date as soon as possible.');
+  if(codes.has('address'))parts.push('Please send us your full delivery address, including the postcode.');
+  if(parts.length===1)parts.push(`We are checking the details of order ${id} and will let you know once we have finished.`);
+  if(codes.size)parts.push('Thank you for your understanding.');
+  parts.push('Kind regards,\nThe customer service team');
+ }
+ return parts.join('\n\n');
+}
 function draft(o){
+ if(english())return englishDraft(o);
  if(o.kind==='receipt'){
   const short=[...o.issues,...(o.history||[])].some(i=>i.code==='short_expiry');
   const handling=o.handling==='held'?'Zboží máme odložené stranou. Prosíme o domluvení odvozu a potvrzení termínu.':o.handling==='arranged'?`Odvoz je podle naší evidence domluven${validDate(o.pickup_date)?' na '+dateLabel(o.pickup_date):''}. Zboží čeká na vyzvednutí.`:o.handling==='collected'?`Podle naší evidence bylo zboží odvezeno${validDate(o.pickup_date)?' dne '+dateLabel(o.pickup_date):''}.`:'';
@@ -676,7 +1506,7 @@ function demo(){
  ['OBJ-1048','Servis Jih','servis@example.com','Tovární 5, Znojmo, 669 02','9','0','ready',date(1)]
  ].map(r=>Object.fromEntries(columns.map((k,i)=>[k,r[i]??''])));
 }
-
+mountLanguage();
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const portfolio=$('portfolio-demo');
@@ -702,17 +1532,18 @@ let dirty=false,newDirty=false,undo=null,saveFailed=false;
 // Drafts are private to the open workspace. A row index is never shared by two lines,
 // even when the import contains identical order numbers. Reconcile replacements below.
 let messages=new Map();
-const facts=o=>JSON.stringify([columns.map(k=>o[k]),draft(o)]);
-const draftWarning=()=>messages.size?' Rozpracované zprávy se zahodí.':'';
+// The same data in another language is not a change to the record.
+const facts=o=>JSON.stringify([columns.map(k=>o[k]),o.issues.map(i=>i.code),o.history.map(i=>i.code)]);
+const draftWarning=()=>messages.size?t(' Rozpracované zprávy se zahodí.'):'';
 function mountMessage(o){
  const message=$('message'),state=$('message-state'),hint=$('message-note'),reset=$('message-reset'),review=$('message-reviewed');
  const template=draft(o),index=o.index,stamp=facts(o);
  const update=()=>{
   const entry=messages.get(index),stale=entry&&entry.stamp!==stamp;
-  state.textContent=stale?'Zkontrolovat':entry?'Vlastní text':'Šablona';
+  state.textContent=stale?t('Zkontrolovat'):entry?t('Vlastní text'):t('Šablona');
   hint.className='draft-note'+(stale?' changed-note':'');
-  hint.textContent=stale?'Údaje se změnily. Před kopírováním porovnej rozepsanou zprávu s aktuálním záznamem.':
-   entry?'Vlastní text zůstane u této položky při filtrování a přepínání záznamů do obnovení stránky.':'Zkontroluj údaje a postup. Zpráva se automaticky neodesílá.';
+  hint.textContent=stale?t('Údaje se změnily. Před kopírováním porovnej rozepsanou zprávu s aktuálním záznamem.'):
+   entry?t('Vlastní text zůstane u této položky při filtrování a přepínání záznamů do obnovení stránky.'):t('Zkontroluj údaje a postup. Zpráva se automaticky neodesílá.');
   reset.hidden=!entry;review.hidden=!stale;
  };
  message.value=messages.get(index)?.text??template;
@@ -722,7 +1553,7 @@ function mountMessage(o){
   update();
  };
  reset.onclick=()=>{
-  if(!confirm('Nahradit vlastní text aktuální šablonou?'))return;
+  if(!confirm(t('Nahradit vlastní text aktuální šablonou?')))return;
   messages.delete(index);message.value=template;update();message.focus();
  };
  review.onclick=()=>{const m=messages.get(index);if(m)m.stamp=stamp;update();};
@@ -745,12 +1576,17 @@ function matchRemote(nextRows){
  messages=moved;
  return true;
 }
-function notify(s){$('feedback').textContent=s;}
-function source(name,note){$('source').textContent=name;$('source-note').textContent=note;}
+function notify(s){$('feedback').textContent=t(s);}
+let sourceName='Ukázková data',sourceNote=' — fiktivní objednávky pro vyzkoušení.';
+function source(name,note){
+ sourceName=name;sourceNote=note;
+ $('source').textContent=['Ukázková data','Vlastní pracovní data'].includes(name)?t(name):name;
+ $('source-note').textContent=t(note);
+}
 let pending=false;
 if(database)database.mayLogout=()=>{
  if(pending)return false;
- if((dirty||newDirty||saveFailed||messages.size)&&!confirm('Zahodit neuložené změny a odhlásit se?'+draftWarning()))return false;
+ if((dirty||newDirty||saveFailed||messages.size)&&!confirm(t('Zahodit neuložené změny a odhlásit se?')+draftWarning()))return false;
  dirty=false;newDirty=false;saveFailed=false;return true;
 };
 async function persist(append=false,index,restore=false){
@@ -758,33 +1594,33 @@ async function persist(append=false,index,restore=false){
  if(database){
   pending=true;
   document.querySelector('main').inert=true;
-  $('storage-status').textContent='Ukládám do SQLite…';
+  showStorage(()=>t('Ukládám do SQLite…'));
   try{
-   if(saveFailed&&role!=='admin')throw Error('Nejdřív obnov stránku a načti aktuální data.');
-   const saved=await database.save(rows,$('source').textContent,append&&!saveFailed,index,restore);
+   if(saveFailed&&role!=='admin')throw Error(t('Nejdřív obnov stránku a načti aktuální data.'));
+   const saved=await database.save(rows,sourceName,append&&!saveFailed,index,restore);
    reviews=database.data.reviews??[];
    saveFailed=false;
-   $('storage-status').textContent='Uloženo v databázi SQLite · '+new Date(saved).toLocaleString('cs-CZ');
+   showStorage(()=>t('Uloženo v databázi SQLite · ')+new Date(saved).toLocaleString(locale()));
   }catch(e){
    saveFailed=true;
-   notify('Změny jsou jen v tomto okně. Stáhni zálohu a obnov stránku.');
-   $('storage-status').textContent='Neuloženo do databáze. '+e.message;
+   notify(t('Změny jsou jen v tomto okně. Stáhni zálohu a obnov stránku.'));
+   showStorage(()=>t('Neuloženo do databáze. ')+e.message);
   }finally{pending=false;document.querySelector('main').inert=false;}
   return;
  }
- if(storageBlocked){saveFailed=true;$('storage-status').textContent='Ukládání pozastaveno: původní data se nepodařilo načíst. Aktuální změny zálohuj. Nové ukládání zahájíš potvrzeným importem nebo obnovením ukázky.';return;}
- const result=saveWorkspace(()=>window.localStorage,rows,$('source').textContent,reviews);saveFailed=!result.ok;
- $('storage-status').textContent=result.ok?'Uloženo v tomto prohlížeči · '+new Date(result.data.savedAt).toLocaleString('cs-CZ'):'Změny se nepodařilo uložit. Před zavřením stáhni zálohu; změny jsou pouze v otevřené stránce.';
+ if(storageBlocked){saveFailed=true;showStorage(()=>t('Ukládání pozastaveno: původní data se nepodařilo načíst. Aktuální změny zálohuj. Nové ukládání zahájíš potvrzeným importem nebo obnovením ukázky.'));return;}
+ const result=saveWorkspace(()=>window.localStorage,rows,sourceName,reviews);saveFailed=!result.ok;
+ showStorage(()=>result.ok?t('Uloženo v tomto prohlížeči · ')+new Date(result.data.savedAt).toLocaleString(locale()):t('Změny se nepodařilo uložit. Před zavřením stáhni zálohu; změny jsou pouze v otevřené stránce.'));
 }
 function download(name,text,type='text/csv;charset=utf-8'){
  const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function allowLeave(){return !dirty||confirm('Zahodit rozepsané změny ve formuláři?');}
+function allowLeave(){return !dirty||confirm(t('Zahodit rozepsané změny ve formuláři?'));}
 function clearUndo(){undo=null;$('undo-delete').hidden=true;}
 // Keep the draft and the previous list in place until the server accepts the write.
 async function submitRows(next,nextSource,append,index,form,restore=false){
  if(pending)return false;
- if(saveFailed)throw Error('Nejdřív obnov uložená data.');
+ if(saveFailed)throw Error(t('Nejdřív obnov uložená data.'));
  pending=true;
  if(form)form.inert=true;
  document.querySelector('main').inert=true;
@@ -793,7 +1629,7 @@ async function submitRows(next,nextSource,append,index,form,restore=false){
   reviews=database.data.reviews??[];
   if(!append&&!Number.isInteger(index)&&!restore)messages.clear();
   rows=next;dirty=false;edit=false;clearUndo();
-  $('storage-status').textContent='Uloženo v databázi SQLite · '+new Date(saved).toLocaleString('cs-CZ');
+  showStorage(()=>t('Uloženo v databázi SQLite · ')+new Date(saved).toLocaleString(locale()));
   return true;
  }catch(err){
   if((err.field==='article_id'||err.field==='received_on')&&form?.refreshArticles){
@@ -815,11 +1651,11 @@ function visibleInList(o,query,filter){
 }
 function leadReason(o){
  const issue=o.issues[0];
- if(!issue)return 'Čeká na odvoz';
- if(issue.code==='late')return 'Po termínu odeslání · '+dateLabel(o.promised_date);
- if(issue.code==='pickup_late')return 'Po termínu odvozu · '+dateLabel(o.pickup_date);
- if(issue.code==='damage')return 'Poškozeno '+o.damaged+' z '+o.quantity+' ks';
- return csvReasons[issue.code]||issue.label;
+ if(!issue)return t('Čeká na odvoz');
+ if(issue.code==='late')return t('Po termínu odeslání · ')+dateLabel(o.promised_date);
+ if(issue.code==='pickup_late')return t('Po termínu odvozu · ')+dateLabel(o.pickup_date);
+ if(issue.code==='damage')return t('Poškozeno ')+o.damaged+t(' z ')+o.quantity+t(' ks');
+ return t(csvReasons[issue.code])||issue.label;
 }
 // On narrow screens the two panels are stacked. Navigate without changing
 // the filter, scroll position inside the list, or the user's draft.
@@ -845,18 +1681,18 @@ function revealSaved(index){
  }
  // Keep the user's filter when a correction takes the row out of the list.
  const notice=$('filtered-save');
- const label=rows[index].id||'na řádku '+(index+1);
- notice.textContent='Záznam '+label+' po úpravě už neodpovídá filtru.';
+ const label=rows[index].id||t('na řádku ')+(index+1);
+ notice.textContent=t('Záznam ')+label+t(' po úpravě už neodpovídá filtru.');
  notice.hidden=false;
  if(stacked()){
   $('order-list').scrollIntoView({block:'start'});
   $('back-all').focus({preventScroll:true});
  }
 }
-function render(){
+function render(retainedForm=null){
  $('filtered-save').hidden=true;
  analysis=analyze(rows,today(),reviews);const stats=summarize(analysis);
- $('csv-current').textContent=`Náhled CSV (${stats.total})`;
+ $('csv-current').textContent=`${t('Náhled CSV')} (${stats.total})`;
  $('csv-current').disabled=!stats.total;
  for(const key of ['total','attention','waiting','resolved'])$(key).textContent=stats[key];
  const q=$('search').value.toLocaleLowerCase().trim(),filter=$('filter').value;
@@ -873,8 +1709,8 @@ function render(){
  if(!visible.some(x=>x.index===selected))selected=visible[0]?.index??null;
  if(csvReturn?.index!==selected)csvReturn=null;
  if(portfolio)for(const [button,id] of demoCases)$(button).setAttribute('aria-pressed',String(rows[selected]?.id===id));
- $('count').textContent=`${visible.length} z ${rows.length}`;
- $('orders').innerHTML=visible.length?visible.map(o=>`<button class="order ${o.index===selected?'active':''}" data-index="${o.index}" aria-pressed="${o.index===selected}"><span><strong>${esc(o.id||'Bez čísla')}</strong>${isDuplicate(o)||o.reviewedWith.length?`<span class="line-number"> · řádek ${o.index+1}</span>`:''}${o.priority?`<span class="priority-reason level-${o.priority}">${esc(leadReason(o))}${o.issues.length>1?` · +${o.issues.length-1}`:''}</span>`:''}<span class="customer">${esc(o.customer||'Neznámý kontakt')}${o.article?' · '+esc((o.article_code?o.article_code+' · ':'')+o.article):''}</span>${o.reviewedWith.length?'<span class="verified-text">Ověřeno · položky ponechány</span>':''}${o.kind==='receipt'&&o.handling?`<span class="row-state">${esc(handlingLabels[o.handling]||'Neznámý stav')}${o.pickup_date?' · '+dateLabel(o.pickup_date):''}</span>`:''}</span>${o.priority?`<span class="priority-badge level-${o.priority}">${priorityLabels[o.priority]}</span>`:`<span class="badge ${o.severity}">${o.severity==='resolved'?'Vyřešeno':'Bez chyby'}</span>`}</button>`).join(''):`<div class="empty">${rows.length?'Žádné záznamy neodpovídají filtru.':'Zatím nemáš žádné záznamy. Přidej první příjem tlačítkem Nový příjem.'}</div>`;
+ $('count').textContent=`${visible.length} ${t('z')} ${rows.length}`;
+ $('orders').innerHTML=visible.length?visible.map(o=>`<button class="order ${o.index===selected?'active':''}" data-index="${o.index}" aria-pressed="${o.index===selected}"><span><strong>${esc(o.id||t('Bez čísla'))}</strong>${isDuplicate(o)||o.reviewedWith.length?`<span class="line-number"> ${t('· řádek')} ${o.index+1}</span>`:''}${o.priority?`<span class="priority-reason level-${o.priority}">${esc(leadReason(o))}${o.issues.length>1?` · +${o.issues.length-1}`:''}</span>`:''}<span class="customer">${esc(o.customer||t('Neznámý kontakt'))}${o.article?' · '+esc((o.article_code?o.article_code+' · ':'')+o.article):''}</span>${o.reviewedWith.length?`<span class="verified-text">${t('Ověřeno · položky ponechány')}</span>`:''}${o.kind==='receipt'&&o.handling?`<span class="row-state">${esc(t(handlingLabels[o.handling])||t('Neznámý stav'))}${o.pickup_date?' · '+dateLabel(o.pickup_date):''}</span>`:''}</span>${o.priority?`<span class="priority-badge level-${o.priority}">${t(priorityLabels[o.priority])}</span>`:`<span class="badge ${o.severity}">${o.severity==='resolved'?t('Vyřešeno'):t('Bez chyby')}</span>`}</button>`).join(''):`<div class="empty">${rows.length?t('Žádné záznamy neodpovídají filtru.'):t('Zatím nemáš žádné záznamy. Přidej první příjem tlačítkem Nový příjem.')}</div>`;
  $('orders').querySelectorAll('button').forEach(b=>b.onclick=()=>{
   const index=Number(b.dataset.index);
   if(index!==selected||!edit){
@@ -883,7 +1719,7 @@ function render(){
   }
   if(stacked())openDetail();
  });
- renderDetail();
+ renderDetail(retainedForm);
 }
 function formHTML(o,adding=false){
  const receipt=o.kind==='receipt';
@@ -900,6 +1736,8 @@ function formHTML(o,adding=false){
 }
 function formValues(form,original){const values=new FormData(form);return Object.fromEntries(columns.map(k=>[k,String(values.get(k)??original[k]??'').trim()]));}
 function applyRole(form,o,adding=false){
+ const labels=bindLabels(adding?$('new-fields'):form);
+ form.refreshLanguage=()=>{labels();form.refreshProductLanguage?.();};
  if(catalog&&o.kind==='receipt')catalog.mountForm(form,o,adding);
  if(role==='admin')return;
  if(!adding)form.elements.id.readOnly=true;
@@ -908,33 +1746,36 @@ function applyRole(form,o,adding=false){
  for(const option of state.options)option.disabled=!!stockHandlingError(o.handling,option.value);
  const hint=document.createElement('p');
  hint.className='wide draft-note';
- hint.textContent=o.handling==='arranged'?'Odvoz je domluvený. Po předání zboží vyber „Odvezeno“ a zkontroluj skutečné datum odvozu.':
-  o.handling==='collected'?'Odvoz už je potvrzený.':stockHandlingError(o.handling,'collected');
+ const refresh=form.refreshLanguage;
+ form.refreshLanguage=()=>{refresh();refreshHint();};
+ const refreshHint=()=>{hint.textContent=o.handling==='arranged'?t('Odvoz je domluvený. Po předání zboží vyber „Odvezeno“ a zkontroluj skutečné datum odvozu.'): 
+  o.handling==='collected'?t('Odvoz už je potvrzený.'):stockHandlingError(o.handling,'collected');};
+ refreshHint();
  state.parentElement.after(hint);
  const update=()=>{date.readOnly=state.value!=='collected';if(date.readOnly)date.value=o.pickup_date;};
  state.addEventListener('change',update);update();
 }
-function renderDetail(){
+function renderDetail(retainedForm=null){
  const o=analysis.find(x=>x.index===selected);
- if(!o){$('detail').innerHTML='<div class="empty">Vyber záznam ze seznamu nebo přidej nový příjem.</div>';return;}
+ if(!o){$('detail').innerHTML=`<div class="empty">${t('Vyber záznam ze seznamu nebo přidej nový příjem.')}</div>`;return;}
  const receipt=o.kind==='receipt';
  $('detail').innerHTML=`<div class="detail-nav">
- <button type="button" class="stat-link" id="list-return">← Zpět na seznam</button>
- ${portfolio?'<button type="button" class="stat-link" id="demo-back">← Zpět k příkladům</button>':''}
- <button type="button" class="stat-link" id="csv-return" hidden>← Zpět do náhledu CSV</button>
+ <button type="button" class="stat-link" id="list-return">${t('← Zpět na seznam')}</button>
+ ${portfolio?`<button type="button" class="stat-link" id="demo-back">${t('← Zpět k příkladům')}</button>`:''}
+ <button type="button" class="stat-link" id="csv-return" hidden>${t('← Zpět do náhledu CSV')}</button>
  </div>
- <div class="detail-top"><div><small>${receipt?'DETAIL PŘÍJMU':'DETAIL OBJEDNÁVKY'}${isDuplicate(o)||o.reviewedWith.length?' · ŘÁDEK '+(o.index+1):''}</small><h2 id="detail-title" tabindex="-1">${esc(o.id||'Bez čísla')}</h2></div><span class="badge ${o.severity}">${resultLabel(o)}</span></div>
- <p class="customer-line">${esc(o.customer||'Neznámý kontakt')}<br>${esc(o.email||'E-mail není vyplněn')}</p>
- ${!receipt&&o.article?`<p class="order-item"><strong>${esc(o.article)}</strong> · ${esc(o.quantity||'—')} ks</p>`:''}
- ${o.required_expiry||o.actual_expiry||receipt?`<p><strong>${esc(o.article||'Artikl není vyplněn')}</strong><br>Požadované minimum: ${dateLabel(o.required_expiry)}<br>Datum na dodaném zboží: ${dateLabel(o.actual_expiry)}</p>`:''}
- ${receipt?`<section class="handling"><h3>Řešení příjmu: ${esc(handlingLabels[o.handling||'']||'Neznámý stav')}</h3>${o.pickup_date?`<p>Datum odvozu: ${dateLabel(o.pickup_date)}</p>`:''}${o.handling_note?`<p class="note-text">Poznámka: ${esc(o.handling_note)}</p>`:''}<p class="draft-note">Stav nastav podle skutečnosti. Odvoz uzavře nesoulad trvanlivosti a poškození. Původní nález zůstane v historii.</p></section>`:''}
- ${o.priority?`<div class="detail-priority level-${o.priority}"><strong>${priorityLabels[o.priority]} priorita</strong><span>${esc(leadReason(o))}</span></div>`:''}
- <h3>Výsledek kontroly</h3>${o.issues.length?'<ul class="issues">'+o.issues.map(x=>`<li class="issue"><strong>${esc(x.label)}</strong><p>${esc(x.action)}</p></li>`).join('')+'</ul>':o.severity==='resolved'?'<div class="success">Vyřešeno — zboží bylo podle zadaného stavu odvezeno.</div>':o.severity==='attention'?'<div class="issue">Příjem čeká na dokončení odvozu.</div>':o.reviewedWith.length?'':'<div class="success">Zadané údaje prošly dostupnými kontrolami. Nejde o potvrzení skutečného stavu zásilky.</div>'}
- ${o.history.length?'<h3>Historie vyřešených nálezů</h3><ul class="issues">'+o.history.map(x=>`<li class="success"><strong>${esc(x.label)}</strong><p>Vyřešeno odvozem zboží.${x.code==='short_expiry'?` Požadováno ${dateLabel(o.required_expiry)}, dodáno ${dateLabel(o.actual_expiry)}.`:''}</p></li>`).join('')+'</ul>':''}
- ${isDuplicate(o)&&canReview?'<button class="primary" id="review-record" type="button" aria-haspopup="dialog">Porovnat a ponechat obě položky</button>':''}
- ${o.reviewedWith.map(i=>`<div class="reviewed-line"><strong>Ověřeno · řádky ${o.index+1} a ${i+1}</strong><br>Obě položky patří na doklad.${canReview?`<button type="button" class="stat-link" id="reopen-${i}">Vrátit ke kontrole</button>`:''}</div>`).join('')}
- <div class="detail-actions"><button class="edit-toggle" id="edit">${edit?'Zrušit úpravu':'Zobrazit a opravit údaje'}</button><button class="danger-link" id="delete-record">${isDuplicate(o)?'Odstranit tento řádek':'Smazat záznam'}</button></div><div id="edit-area"></div>
- <div class="message-head"><h3>Návrh zprávy ${receipt?'dodavateli':'zákazníkovi'}</h3><span id="message-state"></span></div><label class="sr-only" for="message">Text zprávy k úpravě</label><textarea id="message" class="message" aria-describedby="message-note"></textarea><p id="message-note" class="draft-note" role="status"></p><div class="draft-actions"><button class="stat-link" id="message-reviewed" hidden>Text jsem zkontroloval</button><button class="stat-link" id="message-reset" hidden>Obnovit šablonu</button></div><button class="copy" id="copy">Kopírovat návrh zprávy</button>`;
+ <div class="detail-top"><div><small>${receipt?t('DETAIL PŘÍJMU'):t('DETAIL OBJEDNÁVKY')}${isDuplicate(o)||o.reviewedWith.length?t(' · ŘÁDEK ')+(o.index+1):''}</small><h2 id="detail-title" tabindex="-1">${esc(o.id||t('Bez čísla'))}</h2></div><span class="badge ${o.severity}">${resultLabel(o)}</span></div>
+ <p class="customer-line">${esc(o.customer||t('Neznámý kontakt'))}<br>${esc(o.email||t('E-mail není vyplněn'))}</p>
+ ${!receipt&&o.article?`<p class="order-item"><strong>${esc(o.article)}</strong> · ${esc(o.quantity||'—')} ${t('ks')}</p>`:''}
+ ${o.required_expiry||o.actual_expiry||receipt?`<p><strong>${esc(o.article||t('Artikl není vyplněn'))}</strong><br>${t('Požadované minimum: ')}${dateLabel(o.required_expiry)}<br>${t('Datum na dodaném zboží: ')}${dateLabel(o.actual_expiry)}</p>`:''}
+ ${receipt?`<section class="handling"><h3>${t('Řešení příjmu: ')}${esc(t(handlingLabels[o.handling||''])||t('Neznámý stav'))}</h3>${o.pickup_date?`<p>${t('Datum odvozu: ')}${dateLabel(o.pickup_date)}</p>`:''}${o.handling_note?`<p class="note-text">${t('Poznámka: ')}${esc(o.handling_note)}</p>`:''}<p class="draft-note">${t('Stav nastav podle skutečnosti. Odvoz uzavře nesoulad trvanlivosti a poškození. Původní nález zůstane v historii.')}</p></section>`:''}
+ ${o.priority?`<div class="detail-priority level-${o.priority}"><strong>${t(priorityLabels[o.priority])} ${t('priorita')}</strong><span>${esc(leadReason(o))}</span></div>`:''}
+ <h3>${t('Výsledek kontroly')}</h3>${o.issues.length?`<ul class="issues">`+o.issues.map(x=>`<li class="issue"><strong>${esc(x.label)}</strong><p>${esc(x.action)}</p></li>`).join('')+`</ul>`:o.severity==='resolved'?`<div class="success">${t('Vyřešeno — zboží bylo podle zadaného stavu odvezeno.')}</div>`:o.severity==='attention'?`<div class="issue">${t('Příjem čeká na dokončení odvozu.')}</div>`:o.reviewedWith.length?'':`<div class="success">${t('Zadané údaje prošly dostupnými kontrolami. Nejde o potvrzení skutečného stavu zásilky.')}</div>`}
+ ${o.history.length?`<h3>${t('Historie vyřešených nálezů')}</h3><ul class="issues">`+o.history.map(x=>`<li class="success"><strong>${esc(x.label)}</strong><p>${t('Vyřešeno odvozem zboží.')}${x.code==='short_expiry'?` ${t('Požadováno')} ${dateLabel(o.required_expiry)}${t(', dodáno')} ${dateLabel(o.actual_expiry)}.`:''}</p></li>`).join('')+`</ul>`:''}
+ ${isDuplicate(o)&&canReview?`<button class="primary" id="review-record" type="button" aria-haspopup="dialog">${t('Porovnat a ponechat obě položky')}</button>`:''}
+ ${o.reviewedWith.map(i=>`<div class="reviewed-line"><strong>${t('Ověřeno · řádky ')}${o.index+1} ${t('a')} ${i+1}</strong><br>${t('Obě položky patří na doklad.')}${canReview?`<button type="button" class="stat-link" id="reopen-${i}">${t('Vrátit ke kontrole')}</button>`:''}</div>`).join('')}
+ <div class="detail-actions"><button class="edit-toggle" id="edit">${edit?t('Zrušit úpravu'):t('Zobrazit a opravit údaje')}</button><button class="danger-link" id="delete-record">${isDuplicate(o)?t('Odstranit tento řádek'):t('Smazat záznam')}</button></div><div id="edit-area"></div>
+ <div class="message-head"><h3>${t('Návrh zprávy ')}${receipt?t('dodavateli'):t('zákazníkovi')}</h3><span id="message-state"></span></div><label class="sr-only" for="message">${t('Text zprávy k úpravě')}</label><textarea id="message" class="message" aria-describedby="message-note"></textarea><p id="message-note" class="draft-note" role="status"></p><div class="draft-actions"><button class="stat-link" id="message-reviewed" hidden>${t('Text jsem zkontroloval')}</button><button class="stat-link" id="message-reset" hidden>${t('Obnovit šablonu')}</button></div><button class="copy" id="copy">${t('Kopírovat návrh zprávy')}</button>`;
  mountMessage(o);
  $('csv-return').hidden=csvReturn?.index!==o.index;
  $('list-return').onclick=returnToList;
@@ -948,8 +1789,8 @@ function renderDetail(){
  if(database?.showAudit){
   const history=document.createElement('button');
   history.className='secondary audit-record';
-  history.textContent='Historie změn';
-  history.onclick=()=>saveFailed?notify('Nejdřív obnov uložená data.'):database.showAudit(o.index,o.id);
+  history.textContent=t('Historie změn');
+  history.onclick=()=>saveFailed?notify(t('Nejdřív obnov uložená data.')):database.showAudit(o.index,o.id);
   $('detail').querySelector('.detail-top').after(history);
  }
  if(isDuplicate(o)&&canReview)$('review-record').onclick=()=>compareDuplicate(o);
@@ -965,10 +1806,15 @@ function renderDetail(){
   if(pending||role!=='admin'||selected!==o.index)return;
   if(isDuplicate(o))return compareDuplicate(o);
   if(portfolio)return;
-  if(!allowLeave()||!confirm(`Smazat záznam ${o.id||'bez čísla'}? Změna se uloží. Poslední smazání můžeš do další změny nebo zavření stránky vrátit.`))return;
+  if(!allowLeave()||!confirm(english()?`Delete record ${o.id||'without an ID'}? You can undo the last deletion until you change the data again or close the page.`:`Smazat záznam ${o.id||t('bez čísla')}? Změna se uloží. Poslední smazání můžeš do další změny nebo zavření stránky vrátit.`))return;
   return removeLine(o);
  };
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('message').value);notify('Návrh je zkopírovaný. Před odesláním ho zkontroluj.');}catch{$('message').focus();$('message').select();notify('Text zkopíruj pomocí Ctrl+C.');}};
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('message').value);notify(t('Návrh je zkopírovaný. Před odesláním ho zkontroluj.'));}catch{$('message').focus();$('message').select();notify(t('Text zkopíruj pomocí Ctrl+C.'));}};
+ if(edit&&retainedForm){
+  $('edit-area').append(retainedForm);
+  retainedForm.refreshLanguage();
+  return;
+ }
  if(edit){
   $('edit-area').innerHTML=`<form id="edit-form" class="edit-form">${formHTML(o)}<button class="primary wide" type="submit">Uložit a znovu zkontrolovat</button></form>`;
   applyRole($('edit-form'),o);
@@ -989,14 +1835,14 @@ function renderDetail(){
     try{
      if(receipt)addReceipt(rows.filter((_,i)=>i!==selected),changed);
      const next=rows.slice();next[selected]=changed;
-     if(await submitRows(next,$('source').textContent,false,index,form)){
-      render();notify('Údaje byly aktualizovány a znovu zkontrolovány.');revealSaved(index);
+     if(await submitRows(next,sourceName,false,index,form)){
+      render();notify(t('Údaje byly aktualizovány a znovu zkontrolovány.'));revealSaved(index);
      }
     }catch(err){error.textContent=err.message;}
     return;
    }
    if(columns.some(k=>changed[k]!==rows[selected][k]))reviews=reviews.filter(pair=>!pair.includes(selected));
-   rows[index]=changed;commit('Údaje byly aktualizovány a znovu zkontrolovány.',false,index);revealSaved(index);
+   rows[index]=changed;commit(t('Údaje byly aktualizovány a znovu zkontrolovány.'),false,index);revealSaved(index);
   };
  }
 }
@@ -1022,17 +1868,17 @@ $('priority-close').onclick=()=>$('priority-help').close();
 $('search').oninput=()=>{if(!allowLeave()){$('search').value=previousQuery;return;}previousQuery=$('search').value;dirty=false;edit=false;render();};
 $('filter').onchange=()=>{if(!allowLeave()){$('filter').value=previousFilter;return;}previousFilter=$('filter').value;dirty=false;edit=false;render();};
 $('show-waiting').onclick=()=>{if(!allowLeave())return;dirty=false;edit=false;$('filter').value='waiting';previousFilter='waiting';$('search').value='';previousQuery='';$('orders').scrollTop=0;render();showResults();};
-$('back-all').onclick=()=>{if(!allowLeave())return;dirty=false;edit=false;showAll();render();notify('Zobrazeny všechny záznamy.');};
+$('back-all').onclick=()=>{if(!allowLeave())return;dirty=false;edit=false;showAll();render();notify(t('Zobrazeny všechny záznamy.'));};
 let newRow=null;
 function openNew(){
- if(!allowLeave())return;if(rows.length>=5000){notify('Maximum je 5 000 záznamů.');return;}
+ if(!allowLeave())return;if(rows.length>=5000){notify(t('Maximum je 5 000 záznamů.'));return;}
  dirty=false;edit=false;renderDetail();newDirty=false;newRow=newReceipt(rows);
  $('new-fields').innerHTML=formHTML(newRow,true);applyRole($('new-form'),newRow,true);$('new-error').textContent='';$('new-dialog').showModal();
  return newRow.id;
 }
 $('new-receipt').onclick=openNew;
 if(database)database.openNew=openNew;
-function closeNew(){if(pending||newDirty&&!confirm('Zahodit rozepsaný nový příjem?'))return;$('new-dialog').close();newDirty=false;}
+function closeNew(){if(pending||newDirty&&!confirm(t('Zahodit rozepsaný nový příjem?')))return;$('new-dialog').close();newDirty=false;}
 $('close-new').onclick=closeNew;
 $('new-dialog').addEventListener('cancel',e=>{e.preventDefault();closeNew();});
 $('new-form').oninput=()=>{newDirty=true;};
@@ -1052,13 +1898,13 @@ $('new-form').onsubmit=async e=>{
 const isDuplicate=o=>o.issues.some(i=>i.code==='duplicate');
 const orderStates={pending:'Čeká',ready:'Připraveno',shipped:'Odesláno'};
 function displayCell(o,k){
- if(k==='result')return (o.priority?priorityLabels[o.priority]+' · ':'')+csvResult(o);
- if(k==='status'&&Object.hasOwn(orderStates,o[k]))return orderStates[o[k]];
- if(k==='handling'&&o[k]&&Object.hasOwn(handlingLabels,o[k]))return handlingLabels[o[k]];
- if(k==='kind')return o[k]==='receipt'?'Příjem':o[k]==='order'?'Objednávka':o[k];
+ if(k==='result')return (o.priority?t(priorityLabels[o.priority])+' · ':'')+csvResult(o);
+ if(k==='status'&&Object.hasOwn(orderStates,o[k]))return t(orderStates[o[k]]);
+ if(k==='handling'&&o[k]&&Object.hasOwn(handlingLabels,o[k]))return t(handlingLabels[o[k]]);
+ if(k==='kind')return o[k]==='receipt'?t('Příjem'):o[k]==='order'?t('Objednávka'):o[k];
  if(['promised_date','received_on','produced_on','required_expiry','actual_expiry','pickup_date'].includes(k)&&/^\d{4}-\d{2}-\d{2}$/.test(o[k])){
   const label=dateLabel(o[k]);
-  if(label!=='neuvedeno')return label;
+  if(label!==t('neuvedeno'))return label;
  }
  return o[k];
 }
@@ -1070,35 +1916,35 @@ function compareDuplicate(o){
  const peers=duplicatePeers(analysis,o);
  if(!peers.length)return;
  const picker=$('duplicate-peer'),confirmButton=$('duplicate-confirm');
- $('duplicate-title').textContent='Porovnání řádků · '+o.id;
+ $('duplicate-title').textContent=t('Porovnání řádků · ')+o.id;
  $('duplicate-choice').hidden=peers.length===1;
- picker.innerHTML=peers.map(p=>`<option value="${p.index}">Řádek ${p.index+1} · ${esc(p.article||p.customer)} · ${esc(p.quantity)} ks</option>`).join('');
+ picker.innerHTML=peers.map(p=>`<option value="${p.index}">${t('Řádek')} ${p.index+1} · ${esc(p.article||p.customer)} · ${esc(p.quantity)} ${t('ks')}</option>`).join('');
  picker.value=String(peers[0].index);
  const draw=()=>{
   const other=analysis[Number(picker.value)];
   const differs=k=>o[k]!==other[k];
   const differences=columns.filter(differs);
-  const labels={customer:'Kontakt',damaged:'Poškozeno',quantity:'Kusů',status:'Stav'};
+  const labels={customer:t('Kontakt'),damaged:t('Poškozeno'),quantity:t('Kusů'),status:t('Stav')};
   const fields=['article','article_code','customer','quantity','damaged',...columns];
   const shown=[...new Set(fields)].filter(k=>k!=='id'&&(o[k]||other[k]||differs(k)));
   const value=(row,k)=>esc(displayCell(row,k)||'—');
   $('duplicate-summary').textContent=differences.length?
-   'Řádky se liší. Zkontroluj zvýrazněné údaje a ověř, zda do dokladu patří obě položky.':
-   'Všechny údaje se shodují. Ověř podle dokladu, jestli tu má být položka jednou, nebo dvakrát.';
-  $('duplicate-table').innerHTML=`<thead><tr><th scope="col">Údaj</th><th scope="col">Řádek ${o.index+1}</th><th scope="col">Řádek ${other.index+1}</th></tr></thead>
-   <tbody>${shown.map(k=>`<tr${differs(k)?' class="different"':''}><th scope="row">${labels[k]||csvLabels[k]}</th><td>${value(o,k)}</td><td>${value(other,k)}</td></tr>`).join('')}</tbody>`;
+   t('Řádky se liší. Zkontroluj zvýrazněné údaje a ověř, zda do dokladu patří obě položky.'):
+   t('Všechny údaje se shodují. Ověř podle dokladu, jestli tu má být položka jednou, nebo dvakrát.');
+  $('duplicate-table').innerHTML=`<thead><tr><th scope="col">${t('Údaj')}</th><th scope="col">${t('Řádek ')}${o.index+1}</th><th scope="col">${t('Řádek ')}${other.index+1}</th></tr></thead>
+   <tbody>${shown.map(k=>`<tr${differs(k)?' class="different"':''}><th scope="row">${labels[k]||t(csvLabels[k])}</th><td>${value(o,k)}</td><td>${value(other,k)}</td></tr>`).join('')}</tbody>`;
  };
  picker.onchange=draw;draw();
- $('duplicate-note').textContent='Potvrzením ponecháš oba řádky a uzavřeš jen kontrolu této dvojice.'+
-  (role==='admin'?' Odstranění můžeš vrátit do další změny dat nebo obnovení stránky.':'')+
-  (role==='admin'&&messages.has(o.index)?' Se smazaným řádkem zmizí i jeho rozepsaná zpráva.':'');
+ $('duplicate-note').textContent=t('Potvrzením ponecháš oba řádky a uzavřeš jen kontrolu této dvojice.')+
+  (role==='admin'?t(' Odstranění můžeš vrátit do další změny dat nebo obnovení stránky.'):'')+
+  (role==='admin'&&messages.has(o.index)?t(' Se smazaným řádkem zmizí i jeho rozepsaná zpráva.'):'');
  $('duplicate-error').hidden=true;
  confirmButton.hidden=role!=='admin';
  $('duplicate-accept').onclick=()=>{
   const peer=peers.find(p=>p.index===Number(picker.value));
   if(duplicateDialog.open&&peer)return reviewPair(o,peer.index,true);
  };
- confirmButton.textContent='Odstranit jen řádek '+(o.index+1);
+ confirmButton.textContent=t('Odstranit jen řádek ')+(o.index+1);
  confirmButton.onclick=()=>{
   if(!duplicateDialog.open||pending||!allowLeave())return;
   const peer=peers.find(p=>p.index===Number(picker.value));
@@ -1129,12 +1975,12 @@ async function reviewPair(o,peer,accept){
   document.querySelector('main').inert=true;
   $('duplicate-accept').disabled=$('duplicate-confirm').disabled=$('duplicate-peer').disabled=true;
   try{
-   if(saveFailed)throw Error('Nejdřív obnov uložená data.');
+   if(saveFailed)throw Error(t('Nejdřív obnov uložená data.'));
    const saved=await database.review(index,peer,accept);
    reviews=saved.reviews;
-   $('storage-status').textContent='Uloženo v databázi SQLite · '+new Date(saved.savedAt).toLocaleString('cs-CZ');
+   showStorage(()=>t('Uloženo v databázi SQLite · ')+new Date(saved.savedAt).toLocaleString(locale()));
   }catch(err){
-   const msg='Změnu se nepodařilo uložit. '+err.message;
+   const msg=t('Změnu se nepodařilo uložit. ')+err.message;
    if(duplicateDialog.open){$('duplicate-error').textContent=msg;$('duplicate-error').hidden=false;}
    else notify(msg);
    return;
@@ -1148,8 +1994,8 @@ async function reviewPair(o,peer,accept){
  }
  dirty=false;edit=false;clearUndo();showComparedLine(index);
  const again=isDuplicate(analysis[index])||isDuplicate(analysis[peer]);
- notify(`${o.id} · Řádky ${index+1} a ${peer+1} ${accept?'jsou potvrzené.':'jsou zpět ke kontrole.'}`+
-  (accept&&again?' Zbývají další dvojice k ověření.':''));
+ notify(`${o.id} · ${t('Řádky')} ${index+1} ${t('a')} ${peer+1} ${accept?t('jsou potvrzené.'):t('jsou zpět ke kontrole.')}`+
+  (accept&&again?t(' Zbývají další dvojice k ověření.'):''));
  if(stacked())openDetail();else $('detail-title')?.focus();
 }
 async function removeLine(o,peer){
@@ -1160,10 +2006,10 @@ async function removeLine(o,peer){
  if(database){
   $('duplicate-confirm').disabled=true;
   try{
-   if(!await submitRows(next,$('source').textContent,false,index))return;
+   if(!await submitRows(next,sourceName,false,index))return;
   }catch(err){
-   if(!peer)return notify('Smazání se nezdařilo. '+err.message);
-   $('duplicate-error').textContent='Odstranění se nezdařilo. '+err.message;
+   if(!peer)return notify(t('Smazání se nezdařilo. ')+err.message);
+   $('duplicate-error').textContent=t('Odstranění se nezdařilo. ')+err.message;
    $('duplicate-error').hidden=false;return;
   }finally{$('duplicate-confirm').disabled=false;}
  }else{
@@ -1177,22 +2023,22 @@ async function removeLine(o,peer){
  else render();
  $('undo-delete').hidden=false;
  if(peer){
-  notify(`${o.id} · Řádek ${o.index+1} byl odstraněn. V detailu je ponechaný záznam.`);
+  notify(english()?`${o.id} · Row ${o.index+1} removed. The retained record is open.`:`${o.id} · Řádek ${o.index+1} byl odstraněn. V detailu je ponechaný záznam.`);
   $('undo-delete').focus();
- }else notify('Záznam byl smazán. Smazání můžeš vrátit tlačítkem nad přehledem.');
+ }else notify(t('Záznam byl smazán. Smazání můžeš vrátit tlačítkem nad přehledem.'));
 }
 $('undo-delete').onclick=async()=>{
  if(!undo||pending||role!=='admin'||!allowLeave())return;
  const previous=undo;
  if(database){
   try{
-   if(!await submitRows(previous.rows,$('source').textContent,false,previous.selected,undefined,true))return;
-  }catch(err){notify('Vrácení se nezdařilo. '+err.message);return;}
+   if(!await submitRows(previous.rows,sourceName,false,previous.selected,undefined,true))return;
+  }catch(err){notify(t('Vrácení se nezdařilo. ')+err.message);return;}
  }else{rows=previous.rows;reviews=previous.reviews;persist();}
  selected=previous.selected;
  messages=new Map([...messages].map(([i,m])=>[i>=selected?i+1:i,m]));
  if(previous.message)messages.set(selected,previous.message);
- dirty=false;edit=false;showAll();clearUndo();render();notify('Poslední smazání bylo vráceno.');
+ dirty=false;edit=false;showAll();clearUndo();render();notify(t('Poslední smazání bylo vráceno.'));
 };
 const csvDialog=$('csv-dialog');
 let csvTable=null;
@@ -1204,9 +2050,9 @@ function closePreview(){
  $('csv-error').textContent=$('csv-file').textContent=$('csv-summary').textContent='';
 }
 function csvDetailButton(o){
- const doc=o.id||'Bez čísla';
- const name=['Otevřít detail',doc,o.article,'řádek '+(o.index+1)].filter(Boolean).join(' ');
- return `<button type="button" class="csv-detail" data-index="${o.index}" aria-label="${esc(name)}"><strong>${esc(doc)}</strong><span>Otevřít detail</span></button>`;
+ const doc=o.id||t('Bez čísla');
+ const name=[t('Otevřít detail'),doc,o.article,t('řádek ')+(o.index+1)].filter(Boolean).join(' ');
+ return `<button type="button" class="csv-detail" data-index="${o.index}" aria-label="${esc(name)}"><strong>${esc(doc)}</strong><span>${t('Otevřít detail')}</span></button>`;
 }
 function drawCSVTable(view,headings,cells,records){
  view.innerHTML='<table><thead><tr>'+headings.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+
@@ -1216,7 +2062,7 @@ function drawCSVTable(view,headings,cells,records){
     if(record&&j===0)return '<td>'+csvDetailButton(record)+'</td>';
     if(record&&j===1){
      const compare=canReview&&isDuplicate(record)?
-      `<button type="button" class="csv-compare" data-compare="${record.index}" aria-haspopup="dialog">Porovnat položky · řádek ${record.index+1}</button>`:'';
+      `<button type="button" class="csv-compare" data-compare="${record.index}" aria-haspopup="dialog">${t('Porovnat položky · řádek ')}${record.index+1}</button>`:'';
      return `<td class="csv-reason ${record.severity}">${esc(value)}${compare}</td>`;
     }
     return '<td>'+esc(value||'—')+'</td>';
@@ -1229,13 +2075,13 @@ const csvReasons={
  shelf_limit:'Datum na obalu přesahuje limit artiklu',shelf_unknown:'Chybí údaje pro výpočet trvanlivosti'
 };
 function csvResult(o){
- const confirmed=o.reviewedWith.length?' · Dvojice ověřena':'';
- if(o.issues.length)return o.issues.map(i=>csvReasons[i.code]||i.label).join(' · ')+confirmed;
- if(o.severity==='attention')return 'Čeká na odvoz'+confirmed;
- if(confirmed)return o.severity==='resolved'?'Vyřešeno odvozem'+confirmed:'Ověřeno · položky ponechány';
- return o.severity==='resolved'?'Vyřešeno odvozem':'Bez chyby';
+ const confirmed=o.reviewedWith.length?t(' · Dvojice ověřena'):'';
+ if(o.issues.length)return o.issues.map(i=>t(csvReasons[i.code])||i.label).join(' · ')+confirmed;
+ if(o.severity==='attention')return t('Čeká na odvoz')+confirmed;
+ if(confirmed)return o.severity==='resolved'?t('Vyřešeno odvozem')+confirmed:t('Ověřeno · položky ponechány');
+ return o.severity==='resolved'?t('Vyřešeno odvozem'):t('Bez chyby');
 }
-const rowCount=n=>n+' '+(n===1?'řádek':n>=2&&n<=4?'řádky':'řádků');
+const rowCount=n=>n+' '+(n===1?t('řádek'):n>=2&&n<=4?t('řádky'):t('řádků'));
 
 // The preview has its own filter. Record indexes always refer to the full workspace.
 const currentDialog=$('current-dialog'),pageSize=20;
@@ -1254,7 +2100,7 @@ function openCSVDetail(index){
  }
  // Opening the same record must keep any unsubmitted form fields intact.
  $('csv-return').hidden=false;
- if(hidden)notify('Aby se vybraný záznam zobrazil, zrušili jsme filtrování přehledu.');
+ if(hidden)notify(t('Aby se vybraný záznam zobrazil, zrušili jsme filtrování přehledu.'));
  focusLine(index);openDetail();
 }
 function lastCSVPageStart(total){return Math.max(0,Math.ceil(total/pageSize)-1)*pageSize;}
@@ -1271,11 +2117,11 @@ function drawCSVPages(focusPage=false){
  $('current-pager').hidden=count===0;
  $('current-first').disabled=$('current-prev').disabled=active<=1;
  $('current-last').disabled=$('current-next').disabled=active>=count;
- $('current-last').title=`Poslední stránka (${count})`;
+ $('current-last').title=`${t('Poslední stránka')} (${count})`;
  for(const number of csvPageNumbers(active,count)){
   const button=document.createElement('button');
   button.type='button';button.textContent=String(number);
-  button.setAttribute('aria-label','Stránka '+number);
+  button.setAttribute('aria-label',t('Stránka ')+number);
   if(number===active)button.setAttribute('aria-current','page');
   button.onclick=()=>showCSVPage((number-1)*pageSize,true);
   pages.append(button);
@@ -1290,15 +2136,15 @@ function showCSVPage(requested,focusPage=false){
  const page=records.slice(start,start+pageSize),end=start+page.length;
  const view=$('current-table');
  drawCSVPages(focusPage);
- $('current-range').textContent=!total?'0 záznamů':page.length===1?`Řádek ${end} z ${total}`:`${start+1}–${end} z ${total}`;
+ $('current-range').textContent=!total?t('0 záznamů'):page.length===1?`${t('Řádek')} ${end} ${t('z')} ${total}`:`${start+1}–${end} ${t('z')} ${total}`;
  if(!total){
-  view.innerHTML='<div class="empty">Žádné objednávky k řešení.</div>';
+  view.innerHTML=`<div class="empty">${t('Žádné objednávky k řešení.')}</div>`;
   return;
  }
- const titles={id:'Doklad',customer:'Kontakt',quantity:'Ks',damaged:'Poškozeno',promised_date:'Termín odeslání',result:'Kontrola'};
+ const titles={id:t('Doklad'),customer:t('Kontakt'),quantity:t('Ks'),damaged:t('Poškozeno'),promised_date:t('Termín odeslání'),result:t('Kontrola')};
  const fields=[...csvView.fields];
  fields.splice(1,0,'result');
- drawCSVTable(view,fields.map(k=>titles[k]||csvLabels[k]),page.map(o=>fields.map(k=>displayCell(o,k))),page);
+ drawCSVTable(view,fields.map(k=>titles[k]||t(csvLabels[k])),page.map(o=>fields.map(k=>displayCell(o,k))),page);
  view.querySelectorAll('button').forEach(b=>{
   b.onclick=b.dataset.compare!==undefined?()=>compareDuplicate(analysis[Number(b.dataset.compare)]):()=>openCSVDetail(Number(b.dataset.index));
  });
@@ -1319,9 +2165,9 @@ function openCurrentCSV(back=null){
  const fields=[...leading,...columns.filter(k=>!leading.includes(k)&&(requiredColumns.includes(k)||rows.some(o=>o[k])))];
  const problems=analysis.filter(o=>o.kind!=='receipt'&&matchesFilter(o,'attention'));
  csvView={fields,problems};
- $('current-title').textContent=$('source').textContent||'Aktuální data';
- $('current-all').textContent=`Všechny (${analysis.length})`;
- $('current-attention').textContent=`Objednávky k řešení (${problems.length})`;
+ $('current-title').textContent=$('source').textContent||t('Aktuální data');
+ $('current-all').textContent=`${t('Všechny')} (${analysis.length})`;
+ $('current-attention').textContent=`${t('Objednávky k řešení')} (${problems.length})`;
  filterCurrentCSV(back?.onlyIssues??false,back);
  currentDialog.showModal();
  currentDialog.scrollTop=0;
@@ -1338,7 +2184,7 @@ $('current-prev').onclick=()=>showCSVPage(csvView.start-pageSize);
 $('current-first').onclick=()=>showCSVPage(0,true);
 $('current-last').onclick=()=>showCSVPage(lastCSVPageStart(csvView.records.length),true);
 $('current-next').onclick=()=>showCSVPage(csvView.start+pageSize);
-$('current-download').onclick=()=>download('SkladPilot-aktualni.csv',csv(rows,csvView.fields,csvLabels));
+$('current-download').onclick=()=>download('SkladPilot-aktualni.csv',csv(rows,csvView.fields,Object.fromEntries(csvView.fields.map(k=>[k,t(csvLabels[k])]))));
 $('current-close').onclick=$('current-done').onclick=()=>currentDialog.close();
 currentDialog.addEventListener('close',()=>{if(!currentDialog.open){$('current-table').replaceChildren();csvView=null;}});
 
@@ -1351,13 +2197,13 @@ function previewCSV(){
  try{
   const parsed=mapCSV(csvTable,mapping,['id','customer','quantity']);
   const data=analyze(parsed),first=data.slice(0,5);
-  const headings=['Doklad','Kontakt','Artikl','Ks','Poškozeno','Termín / příjem','Kontrola'];
+  const headings=[t('Doklad'),t('Kontakt'),t('Artikl'),t('Ks'),t('Poškozeno'),t('Termín / příjem'),t('Kontrola')];
   const cells=first.map(o=>[o.id,o.customer,o.article,o.quantity,o.damaged,dateLabel(o.kind==='receipt'?o.received_on:o.promised_date),csvResult(o)]);
   drawCSVTable(view,headings,cells);
   const duplicates=data.filter(o=>o.issues.some(i=>i.code==='duplicate')).length;
   const omitted=requiredColumns.filter(k=>!mapping.includes(k)&&!(data.every(o=>o.kind==='receipt')&&['status','promised_date'].includes(k)));
-  summary.textContent='Náhled '+first.length+' z '+data.length+' · K řešení '+summarize(data).attention+' · Možné duplicity '+duplicates+
-   (omitted.length?'. Nepřiřazené údaje zůstanou prázdné – '+omitted.map(k=>csvLabels[k]).join(', ')+'.':'');
+  summary.textContent=t('Náhled ')+first.length+t(' z ')+data.length+t(' · K řešení ')+summarize(data).attention+t(' · Možné duplicity ')+duplicates+
+   (omitted.length?t('. Nepřiřazené údaje zůstanou prázdné – ')+omitted.map(k=>t(csvLabels[k])).join(', ')+'.':'');
   $('csv-apply').disabled=false;
   return parsed;
  }catch(err){error.textContent=err.message;}
@@ -1367,31 +2213,31 @@ function openPreview(file,text,example=false){
  csvTable={...parsed,name:file.name,example};
  $('csv-apply').hidden=$('csv-warning').hidden=example;
  $('csv-download').hidden=$('csv-example-note').hidden=!example;
- $('csv-cancel').textContent=example?'Zavřít':'Zrušit';
- $('csv-mode').textContent=example?'UKÁZKA CSV':'IMPORT CSV';
+ $('csv-cancel').textContent=example?t('Zavřít'):t('Zrušit');
+ $('csv-mode').textContent=example?t('UKÁZKA CSV'):t('IMPORT CSV');
  $('csv-file').textContent=file.name+' · '+rowCount(parsed.rows.length);
  const controls=$('csv-map');controls.replaceChildren();
  for(const [i,name] of parsed.header.entries()){
   const label=document.createElement('label'),title=document.createElement('span'),select=document.createElement('select');
-  title.textContent=name||'Sloupec '+(i+1);title.title=title.textContent;
-  select.add(new Option('Vynechat',''));
-  for(const key of columns)select.add(new Option(csvLabels[key],key));
+  title.textContent=name||t('Sloupec ')+(i+1);title.title=title.textContent;
+  select.add(new Option(t('Vynechat'),''));
+  for(const key of columns)select.add(new Option(t(csvLabels[key]),key));
   select.value=parsed.mapping[i];select.onchange=previewCSV;
   label.append(title,select);controls.append(label);
  }
  previewCSV();csvDialog.showModal();csvDialog.scrollTop=0;controls.scrollTop=0;
 }
 async function replaceData(incoming,title,filename){
- if(pending||!allowLeave()||!confirm(`Nahradit aktuální i uložená data souborem ${filename} (${incoming.length} záznamů)? Pro zálohu nejdřív použij Stáhnout zálohu.`+draftWarning()))return false;
+ if(pending||!allowLeave()||!confirm((english()?`Replace all current and saved records with ${filename} (${incoming.length} records)? Download a backup first to keep a copy.`:`Nahradit aktuální i uložená data souborem ${filename} (${incoming.length} záznamů)? Pro zálohu nejdřív použij Stáhnout zálohu.`)+draftWarning()))return false;
  if(catalog){
   if(!await submitRows(incoming,title,false))return false;
-  selected=null;showAll();source(title,' — místní databáze SQLite.');render();notify(`Načteno ${rows.length} záznamů.`);
+  selected=null;showAll();source(title,' — místní databáze SQLite.');render();notify(english()?`Records loaded: ${rows.length}.`:`Načteno ${rows.length} záznamů.`);
  }else{
-  messages.clear();reviews=[];rows=incoming;storageBlocked=false;selected=null;showAll();source(title,' — importováno do tohoto prohlížeče.');commit(`Načteno ${rows.length} záznamů.`);
+  messages.clear();reviews=[];rows=incoming;storageBlocked=false;selected=null;showAll();source(title,' — importováno do tohoto prohlížeče.');commit(english()?`Records loaded: ${rows.length}.`:`Načteno ${rows.length} záznamů.`);
  }
  return true;
 }
-$('csv-demo').onclick=()=>openPreview({name:'Fiktivní objednávky'},csvExample,true);
+$('csv-demo').onclick=()=>openPreview({name:t('Fiktivní objednávky')},csvExample,true);
 $('csv-download').onclick=()=>download('SkladPilot-ukazka-cs.csv',csvExample);
 $('csv-backup').onclick=()=>$('backup').click();
 $('csv-close').onclick=$('csv-cancel').onclick=closePreview;
@@ -1402,7 +2248,7 @@ $('csv-form').onsubmit=async e=>{
  const form=e.target;form.inert=true;
  try{
   if(await replaceData(incoming,csvTable.name,csvTable.name))closePreview();
- }catch(err){$('csv-error').textContent='Import se nezdařil. '+err.message+' Původní data zůstala zachována.';}
+ }catch(err){$('csv-error').textContent=t('Import se nezdařil. ')+err.message+t(' Původní data zůstala zachována.');}
  finally{form.inert=false;}
 };
 $('upload-button').onclick=()=>$('upload').click();
@@ -1410,20 +2256,20 @@ $('upload').onchange=async e=>{
  if(portfolio)return;
  const file=e.target.files[0];if(!file)return;
  try{
-  if(file.size>5*1024*1024)throw Error('Soubor je větší než 5 MB.');
+  if(file.size>5*1024*1024)throw Error(t('Soubor je větší než 5 MB.'));
   const text=await file.text();
   if(!file.name.toLowerCase().endsWith('.json')){openPreview(file,text);return;}
   const backup=decodeWorkspace(text);
   await replaceData(backup.rows,backup.source,file.name);
- }catch(err){notify('Import se nezdařil: '+err.message+' Původní data zůstala zachována.');}finally{e.target.value='';}
+ }catch(err){notify(t('Import se nezdařil: ')+err.message+t(' Původní data zůstala zachována.'));}finally{e.target.value='';}
 };
 $('reset').onclick=async()=>{
  if(portfolio){
-  if((dirty||messages.size)&&!confirm('Obnovit ukázku a zahodit rozepsané změny?'))return;
+  if((dirty||messages.size)&&!confirm(t('Obnovit ukázku a zahodit rozepsané změny?')))return;
   messages.clear();reviews=[];rows=initialWorkspace();selected=null;showAll();$('sort-order').value=previousSort='priority';
   source('Ukázková data',' — pouze pro tuto kartu.');commit('Ukázka je opět v původním stavu.');return;
  }
- if(!allowLeave()||!confirm('Obnovit ukázku? Aktuální i uložené údaje se nahradí. Pro zálohu nejdřív použij Stáhnout zálohu.'+draftWarning()))return;
+ if(!allowLeave()||!confirm(t('Obnovit ukázku? Aktuální i uložené údaje se nahradí. Pro zálohu nejdřív použij Stáhnout zálohu.')+draftWarning()))return;
  if(catalog){
   try{if(await submitRows(demo(),'Ukázková data',false)){selected=null;showAll();source('Ukázková data',' — fiktivní záznamy pro vyzkoušení.');render();notify('Ukázková data byla obnovena.');}}
   catch(err){notify(err.message);}
@@ -1432,34 +2278,42 @@ $('reset').onclick=async()=>{
  messages.clear();reviews=[];rows=demo();storageBlocked=false;selected=null;showAll();source('Ukázková data',' — fiktivní záznamy pro vyzkoušení.');commit('Ukázková data byla obnovena.');
 };
 $('sample').onclick=()=>download('skladpilot-ukazka.csv',csv(demo()));
-$('export').onclick=()=>download('skladpilot-kontrola.csv',csv(analysis.map(o=>({...o,result:resultLabel(o),priority:priorityLabels[o.priority]||'',next_step:o.nextStep,issues:o.issues.map(i=>i.label).join(' | '),history:[...o.history.map(i=>i.label+' — vyřešeno odvozem'),...o.reviewedWith.map(i=>'Ověřeno s řádkem '+(i+1)+' — obě položky ponechány')].join(' | ')})),[...columns,'result','issues','history','priority','next_step']));
-$('backup').onclick=()=>{download('skladpilot-zaloha-'+today()+'.json',JSON.stringify({version:1,rows,source:$('source').textContent,savedAt:new Date().toISOString()},null,2),'application/json');notify('Záloha je připravena ke stažení. Obnovíš ji tlačítkem Importovat data.');};
+$('export').onclick=()=>download('skladpilot-kontrola.csv',csv(analysis.map(o=>({...o,result:resultLabel(o),priority:t(priorityLabels[o.priority])||'',next_step:o.nextStep,issues:o.issues.map(i=>i.label).join(' | '),history:[...o.history.map(i=>i.label+t(' — vyřešeno odvozem')),...o.reviewedWith.map(i=>t('Ověřeno s řádkem ')+(i+1)+t(' — obě položky ponechány'))].join(' | ')})),[...columns,'result','issues','history','priority','next_step']));
+$('backup').onclick=()=>{download('skladpilot-zaloha-'+today()+'.json',JSON.stringify({version:1,rows,source:sourceName,savedAt:new Date().toISOString()},null,2),'application/json');notify(t('Záloha je připravena ke stažení. Obnovíš ji tlačítkem Importovat data.'));};
 $('guide').onclick=()=>$('help').showModal();$('close-help').onclick=()=>$('help').close();
 window.addEventListener('beforeunload',e=>{if(pending||dirty||newDirty||saveFailed||messages.size){e.preventDefault();e.returnValue='';}});
 if(restored.data)source(restored.data.source,database?' — místní databáze SQLite.':' — obnoveno z tohoto prohlížeče.');
-$('storage-status').textContent=restored.data?'Obnovena uložená data · '+new Date(restored.data.savedAt).toLocaleString('cs-CZ'):'Automaticky se ukládají potvrzené změny údajů a importy. Rozepsané zprávy zůstanou v otevřené stránce.';
+showStorage(()=>restored.data?t('Obnovena uložená data · ')+new Date(restored.data.savedAt).toLocaleString(locale()):t('Automaticky se ukládají potvrzené změny údajů a importy. Rozepsané zprávy zůstanou v otevřené stránce.'));
 if(storageBlocked)persist();
 const demoCases=[['case-late','OBJ-1043'],['case-damage','OBJ-1041'],['case-receipt','PRI-1049']];
 if(portfolio){
- $('storage-status').textContent='Fiktivní data zůstávají v této kartě. Obnovením stránky ukázku vrátíš do původního stavu.';
+ showStorage(()=>t('Fiktivní data zůstávají v této kartě. Obnovením stránky ukázku vrátíš do původního stavu.'));
  $('start-demo').onclick=()=>$('case-damage').click();
  for(const [button,id] of demoCases){
   $(button).onclick=()=>{
    if(!allowLeave())return;
    const index=rows.findIndex(o=>o.id===id);
-   if(index<0){notify('Tento záznam byl změněn. Vyber „Obnovit ukázku“.');return;}
+   if(index<0){notify(t('Tento záznam byl změněn. Vyber „Obnovit ukázku“.'));return;}
    showAll();selected=index;edit=false;dirty=false;render();
    focusLine(selected);openDetail();
   };
  }
 }
+onLanguage(()=>{
+ const scroll=$('orders').scrollTop;
+ const retained=edit?$('edit-form'):null;
+ source(sourceName,sourceNote);
+ notify('');
+ render(retained);
+ $('orders').scrollTop=scroll;
+});
 render();
 if(database&&role!=='admin'){
  database.receiveUpdate=next=>{
   if(pending||saveFailed)return false;
   if(currentDialog.open||duplicateDialog.open)return false;
   if(dirty||$('new-dialog').open||$('csv-dialog').open||!matchRemote(next.rows)){
-   $('storage-status').textContent='Na serveru je novější verze. Než ji načteš, zkopíruj si rozepsané změny. Zavři úpravu nebo obnov stránku.';
+   showStorage(()=>t('Na serveru je novější verze. Než ji načteš, zkopíruj si rozepsané změny. Zavři úpravu nebo obnov stránku.'));
    return false;
   }
   const current=rows[selected];
@@ -1469,11 +2323,10 @@ if(database&&role!=='admin'){
   rows=next.rows;reviews=next.reviews??[];
   source(next.source,' — místní databáze SQLite.');
   render();
-  $('storage-status').textContent='Aktualizováno ze serveru · '+new Date(next.savedAt).toLocaleString('cs-CZ');
+  showStorage(()=>t('Aktualizováno ze serveru · ')+new Date(next.savedAt).toLocaleString(locale()));
   return true;
  };
 }
-
 })();
 </script></body></html>
 
